@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>PEKAP: 10 Миров • 1000 Уровней</title>
 <style>*{box-sizing:border-box;font-family:Consolas,monospace;-webkit-tap-highlight-color:transparent}
-body{background:#050505;color:#fff;margin:0;padding:0;display:flex;justify-content:center}
+html,body{background:#050505;color:#fff;margin:0;padding:0;width:100%;overflow-x:hidden;display:flex;justify-content:center}
 .phone{width:100%;max-width:540px;min-height:100vh;border-left:2px solid #222;border-right:2px solid #222;background:#0a0a0a;display:flex;flex-direction:column}
 .top-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #262626;background:#0f0f0f;position:sticky;top:0;z-index:20}
 .top-bar b{font-size:15px}.badge{background:#18181b;border:1px solid #38bdf8;color:#38bdf8;padding:4px 9px;border-radius:12px;font-size:12px}
@@ -57,8 +57,7 @@ canvas{width:100%;height:175px;background:#000;border:1px solid #333;border-radi
   <div class="msg" id="msg">Собирай блоки по порядку и нажимай «▶ ЗАПУСТИТЬ».</div>
 </div>
 <div class="screen" id="sc-map"><div class="world-sel" id="w-sel"></div><div class="lvl-grid" id="l-grid"></div></div>
-</div>
-<button class="btn" id="ad-btn" style="width:100%" onclick="closeAd()">Ждите 5 сек...</button></div></div><script>
+</div><script>
 
 const WORLDS=[
   "Мир 1 • Основы и Pedmir","Мир 2 • Движение и prepek","Мир 3 • Платформы и zogl","Мир 4 • Здоровье и lofa",
