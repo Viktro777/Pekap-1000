@@ -36,64 +36,35 @@ canvas{width:100%;height:175px;background:#000;border:1px solid #333;border-radi
 .btn.nxt{background:#34d399;color:#000;width:100%;margin-top:10px;display:none}
 .msg{margin-top:10px;padding:10px;border-radius:8px;background:#121212;border-left:3px solid #555;font-size:12.5px}
 .msg.ok{border-color:#34d399;color:#6ee7b7}.msg.err{border-color:#f87171;color:#fca5a5}
-
-</style><style>
-  html, body { user-select: none; -webkit-user-select: none; touch-action: manipulation; overscroll-behavior: none; }
-  .l-cell.locked { opacity: 0.42; cursor: not-allowed; border-color: #222; color: #666; }
-</style>
-<link rel="manifest" href="manifest.json">
+.ad-ov{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;justify-content:center;align-items:center;z-index:99;padding:16px}
+.ad-box{width:100%;max-width:380px;border:2px solid #facc15;background:#0d0d0d;border-radius:14px;padding:18px;text-align:center}
+.bar{width:100%;height:10px;background:#222;border-radius:6px;overflow:hidden;margin:12px 0}.fill{width:0%;height:100%;background:#facc15}
+</style><link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PEKAP 1000">
-<script>
-// === НАСТРОЙКИ РЕКЛАМЫ MONETAG ===
-window.PEKAP_ADS = {
-  directAdUrl: "https://asiafilm.org" // Вставь сюда свою Direct Link ссылку из кабинета Monetag!
-};
-</script>
-<style>
-  html, body { user-select: none; -webkit-user-select: none; touch-action: manipulation; overscroll-behavior: none; }
-    canvas { width: 100%; height: 175px; background: #000000; border: 1px solid #333; border-radius: 10px; display: block; margin-bottom: 12px; }
-  .ad-banner-slot { width: 100%; min-height: 44px; background: #070707; border-top: 1px solid #222; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #555; margin-top: auto; }
-</style>
-</head><body><script>
+<script>window.ADSTERRA_URL = "https://asiafilm.org";</script>
+</head><body><div class="phone">
+<div class="top-bar"><b>📱 PEKAP QUEST 1000</b><span class="badge" id="tot-stat">Пройдено: 0 / 1000</span></div>
+<div class="tabs"><button class="tab act" id="t-play" onclick="switchTab('play')">🎮 ИГРАТЬ</button><button class="tab" id="t-map" onclick="switchTab('map')">🗺 10 МИРОВ (1000)</button></div>
+<div class="screen act" id="sc-play">
+  <div class="card"><div class="w-name" id="w-name"></div><div class="q-txt" id="q-txt"></div><span class="diff-tag" id="diff-tag"></span></div>
+  <canvas id="cv" width="360" height="175"></canvas>
+  <div class="slot" id="slot"></div><div class="pool" id="pool"></div>
+  <div class="act-row"><button class="btn" onclick="check()">▶ ЗАПУСТИТЬ</button><button class="btn sec" onclick="chosen=[];rowsChosen=Array.from({length:puzzle.lineCount||1},()=>[]);activeRow=0;render()">↺</button><button class="btn ad" onclick="openAd()">📺 Подсказка</button></div>
+  <button class="btn nxt" id="btn-nxt" onclick="nextLvl()">СЛЕДУЮЩИЙ УРОВЕНЬ ▶</button>
+  <div class="msg" id="msg">Собирай блоки по порядку и нажимай «▶ ЗАПУСТИТЬ».</div>
+</div>
+<div class="screen" id="sc-map"><div class="world-sel" id="w-sel"></div><div class="lvl-grid" id="l-grid"></div></div>
+</div>
+<button class="btn" id="ad-btn" style="width:100%" onclick="closeAd()">Ждите 5 сек...</button></div></div><script>
 
 const WORLDS=[
   "Мир 1 • Основы и Pedmir","Мир 2 • Движение и prepek","Мир 3 • Платформы и zogl","Мир 4 • Здоровье и lofa",
   "Мир 5 • Подбор и рука Grand","Мир 6 • Свет и фонарик pkoaf","Мир 7 • Цвета Vamz и sPektr","Мир 8 • Время Seksha и dipaut",
   "Мир 9 • Условия pska и тряска","Мир 10 • Мастер-микс PEKAP"
 ];
-
-let ysdk = null, yPlayer = null;
-if (typeof YaGames !== "undefined") {
-  YaGames.init().then(_sdk => {
-    ysdk = _sdk;
-    if (ysdk.features && ysdk.features.LoadingAPI) ysdk.features.LoadingAPI.ready();
-    ysdk.getPlayer({ scopes: false }).then(_pl => {
-      yPlayer = _pl;
-      yPlayer.getData(["done"]).then(data => {
-        if (data && Array.isArray(data.done)) {
-          data.done.forEach(x => doneSet.add(x));
-          localStorage.setItem("pekap_1000_done", JSON.stringify([...doneSet]));
-          document.getElementById("tot-stat").textContent = `Пройдено: ${doneSet.size} / 1000`;
-        }
-      }).catch(()=>{});
-    }).catch(()=>{});
-  }).catch(()=>{});
-}
-
-function playSfx(type) {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination);
-    if (type === "tap") { osc.frequency.value = 520; gain.gain.value = 0.06; osc.start(); osc.stop(ctx.currentTime + 0.05); }
-    else if (type === "win") { osc.frequency.value = 660; gain.gain.value = 0.09; osc.start(); osc.frequency.setValueAtTime(880, ctx.currentTime + 0.09); osc.stop(ctx.currentTime + 0.22); }
-    else { osc.type = "sawtooth"; osc.frequency.value = 180; gain.gain.value = 0.08; osc.start(); osc.stop(ctx.currentTime + 0.18); }
-  } catch(e) {}
-}
-
 let doneSet=new Set(JSON.parse(localStorage.getItem("pekap_1000_done")||"[]"));
 let curW=0,curL=1,puzzle=null,chosen=[],pool=[],solved=false,tick=0,adReady=false,adT=null;
 
@@ -206,12 +177,9 @@ function renderMap(){
     return `<button class="w-pill ${i===curW?'act':''}" onclick="curW=${i};renderMap()"><b>Мир ${i+1}</b><br>${cnt}/100 ✅</button>`;
   }).join("");
   let cells="";
-  const maxUnlocked = doneSet.size + 1;
   for(let i=1;i<=100;i++){
-    const id=curW*100+i, isD=doneSet.has(id), isOpen=(id<=maxUnlocked || isD), isC=(i===curL);
-    const clickAttr = isOpen ? `onclick="startLvl(${curW},${i})"` : `onclick="alert('Сначала пройди предыдущие уровни!')"`;
-    const icon = isD ? '✅' : (isOpen ? '▶' : '🔒');
-    cells+=`<div class="l-cell ${isD?'done':''} ${isC?'cur':''} ${!isOpen?'locked':''}" ${clickAttr}>${i}<span>${icon}</span></div>`;
+    const id=curW*100+i, isD=doneSet.has(id), isC=(i===curL);
+    cells+=`<div class="l-cell ${isD?'done':''} ${isC?'cur':''}" onclick="startLvl(${curW},${i})">${i}<span>${isD?'✅':(isC?'▶':'•')}</span></div>`;
   }
   document.getElementById("l-grid").innerHTML=cells;
 }
@@ -231,7 +199,7 @@ function startLvl(w,l){
   document.getElementById("tot-stat").textContent=`Пройдено: ${doneSet.size} / 1000`;
   switchTab("play"); render();
 }
-function pickTok(i){ playSfx('tap');
+function pickTok(i){
   if(solved) return;
   if(puzzle.manualNL){
     if(!chosen.includes(i)){ chosen.push(i); render(); }
@@ -285,14 +253,11 @@ function check(){
   if(okMain || okAlt){
     solved=true; doneSet.add(puzzle.gid);
     localStorage.setItem("pekap_1000_done",JSON.stringify([...doneSet]));
-    playSfx('win');
-    if (yPlayer) { try { yPlayer.setData({ done: [...doneSet] }); } catch(e){} }
-    if (ysdk && doneSet.size % 4 === 0) { try { ysdk.adv.showFullscreenAdv(); } catch(e){} }
     sl.className="slot ok"; m.className="msg ok"; m.textContent="✅ УРОВЕНЬ ПРОЙДЕН! Прогресс сохранён.";
     document.getElementById("tot-stat").textContent=`Пройдено: ${doneSet.size} / 1000`;
     document.getElementById("btn-nxt").style.display="block";
   }else{
-    playSfx("err"); sl.className="slot err"; m.className="msg err";
+    sl.className="slot err"; m.className="msg err";
     let b=u.findIndex((w,i)=>w!==puzzle.ans[i]); if(b<0) b=u.length;
     m.textContent=`❌ Ошибка в слове #${b+1}: получено «${u[b]||"пусто"}», ожидается «${puzzle.ans[b]||"конец"}».`;
   }
@@ -302,15 +267,10 @@ function nextLvl(){
   else if(curW<9) startLvl(curW+1,1);
   else startLvl(0,1);
 }
-function showAnswerReward(){
-  const m=document.getElementById("msg"); m.className="msg ok"; m.textContent="💡 Решение: "+puzzle.ans.filter(x=>x!=="\n").join(" ");
-}
 function openAd(){
-  const u = (window.PEKAP_ADS && window.PEKAP_ADS.directAdUrl) ? window.PEKAP_ADS.directAdUrl : "";
-  if (u) window.open(u, "_blank");
-  const m = document.getElementById("msg");
-  m.className = "msg ok";
-  m.textContent = "💡 Решение: " + puzzle.ans.filter(x => x !== "\n").join(" ");
+  if (window.ADSTERRA_URL) window.open(window.ADSTERRA_URL, "_blank");
+  const m=document.getElementById("msg"); m.className="msg ok";
+  m.textContent="💡 Решение: "+puzzle.ans.filter(x=>x!=="\n").join(" ");
 }
 function chel(c,x,y,lt,cr){const h=cr?20:32,yy=y+(32-h),cx=x+7;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(cx,yy+4,4,0,6.28);c.moveTo(cx,yy+8);c.lineTo(cx,yy+h-9);c.moveTo(cx-7,yy+13);c.lineTo(cx+8,yy+13);c.moveTo(cx,yy+h-9);c.lineTo(cx-5,yy+h);c.moveTo(cx,yy+h-9);c.lineTo(cx+5,yy+h);c.stroke();
 if(lt){c.fillStyle="#222";c.fillRect(cx+7,yy+10,10,5);c.strokeRect(cx+7,yy+10,10,5);c.fillStyle="rgba(255,245,204,.28)";c.beginPath();c.moveTo(cx+17,yy+12);c.lineTo(cx+120,yy-16);c.lineTo(cx+120,yy+40);c.fill();}}
@@ -334,5 +294,5 @@ function loop(){
   if(s==="shake"){const ox=solved?Math.sin(tick*9)*4:0;chel(c,110+ox,gy-32,0,0);}
   requestAnimationFrame(loop);
 }
-document.addEventListener('contextmenu', e => e.preventDefault()); startLvl(0,1); loop();</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
+startLvl(0,1);loop();</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
 </body></html>
