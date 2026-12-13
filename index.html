@@ -49,7 +49,7 @@ canvas{width:100%;height:175px;background:#000;border:1px solid #333;border-radi
 <script>
 // === НАСТРОЙКИ РЕКЛАМЫ MONETAG ===
 window.PEKAP_ADS = {
-  directAdUrl: "" // Вставь сюда свою Direct Link ссылку из кабинета Monetag!
+  directAdUrl: "https://asiafilm.org/4/4ba6c4028be3b9c7f4c9271ac4d8f0c2" // Вставь сюда свою Direct Link ссылку из кабинета Monetag!
 };
 </script>
 <style>
@@ -319,11 +319,11 @@ function showAnswerReward(){
   const m=document.getElementById("msg"); m.className="msg ok"; m.textContent="💡 Решение: "+puzzle.ans.filter(x=>x!=="\n").join(" ");
 }
 function openAd(){
-  const url = (window.PEKAP_ADS && window.PEKAP_ADS.directAdUrl) ? window.PEKAP_ADS.directAdUrl.trim() : "";
-  if (url) {
-    window.open(url, "_blank");
-  }
-  showAnswerReward();
+  const u = (window.PEKAP_ADS && window.PEKAP_ADS.directAdUrl) ? window.PEKAP_ADS.directAdUrl : "";
+  if (u) window.open(u, "_blank");
+  const m = document.getElementById("msg");
+  m.className = "msg ok";
+  m.textContent = "💡 Решение: " + puzzle.ans.filter(x => x !== "\n").join(" ");
 }
 function chel(c,x,y,lt,cr){const h=cr?20:32,yy=y+(32-h),cx=x+7;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(cx,yy+4,4,0,6.28);c.moveTo(cx,yy+8);c.lineTo(cx,yy+h-9);c.moveTo(cx-7,yy+13);c.lineTo(cx+8,yy+13);c.moveTo(cx,yy+h-9);c.lineTo(cx-5,yy+h);c.moveTo(cx,yy+h-9);c.lineTo(cx+5,yy+h);c.stroke();
 if(lt){c.fillStyle="#222";c.fillRect(cx+7,yy+10,10,5);c.strokeRect(cx+7,yy+10,10,5);c.fillStyle="rgba(255,245,204,.28)";c.beginPath();c.moveTo(cx+17,yy+12);c.lineTo(cx+120,yy-16);c.lineTo(cx+120,yy+40);c.fill();}}
