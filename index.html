@@ -36,9 +36,7 @@ canvas{width:100%;height:175px;background:#000;border:1px solid #333;border-radi
 .btn.nxt{background:#34d399;color:#000;width:100%;margin-top:10px;display:none}
 .msg{margin-top:10px;padding:10px;border-radius:8px;background:#121212;border-left:3px solid #555;font-size:12.5px}
 .msg.ok{border-color:#34d399;color:#6ee7b7}.msg.err{border-color:#f87171;color:#fca5a5}
-.ad-ov{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;justify-content:center;align-items:center;z-index:99;padding:16px}
-.ad-box{width:100%;max-width:380px;border:2px solid #facc15;background:#0d0d0d;border-radius:14px;padding:18px;text-align:center}
-.bar{width:100%;height:10px;background:#222;border-radius:6px;overflow:hidden;margin:12px 0}.fill{width:0%;height:100%;background:#facc15}
+
 </style><style>
   html, body { user-select: none; -webkit-user-select: none; touch-action: manipulation; overscroll-behavior: none; }
   .l-cell.locked { opacity: 0.42; cursor: not-allowed; border-color: #222; color: #666; }
@@ -49,15 +47,11 @@ canvas{width:100%;height:175px;background:#000;border:1px solid #333;border-radi
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PEKAP 1000">
 <script>
-// === НАСТРОЙКИ РЕАЛЬНОЙ РЕКЛАМЫ ДЛЯ IPHONE / ANDROID / WEB ===
+// === НАСТРОЙКИ РЕКЛАМЫ MONETAG ===
 window.PEKAP_ADS = {
-  yandexBlockId: "",   // ID блока РСЯ (например: "R-A-1234567-1") для рекламы за подсказку
-  bannerBlockId: "",   // ID нижнего баннера РСЯ (например: "R-A-1234567-2")
-  directAdUrl: ""      // Или прямая рекламная ссылка (SmartLink от Adsterra / Monetag)
+  directAdUrl: "" // Вставь сюда свою Direct Link ссылку из кабинета Monetag!
 };
 </script>
-<script>window.yaContextCb=window.yaContextCb||[]</script>
-<script src="https://yandex.ru" async></script>
 <style>
   html, body { user-select: none; -webkit-user-select: none; touch-action: manipulation; overscroll-behavior: none; }
   .ad-banner-slot { width: 100%; min-height: 52px; background: #070707; border-top: 1px solid #222; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #555; margin-top: auto; }
@@ -74,11 +68,9 @@ window.PEKAP_ADS = {
   <div class="msg" id="msg">Собирай блоки по порядку и нажимай «▶ ЗАПУСТИТЬ».</div>
 </div>
 <div class="screen" id="sc-map"><div class="world-sel" id="w-sel"></div><div class="lvl-grid" id="l-grid"></div></div>
-<div class="ad-banner-slot" id="yandex_rtb_banner">РЕКЛАМНЫЙ БЛОК (iOS / Android)</div>
+<div class="ad-banner-slot" id="monetag_banner"><!-- Сюда можно вставить скрипт-тег баннера Monetag --></div>
 </div>
-<div class="ad-ov" id="ad-ov"><div class="ad-box"><div style="color:#facc15;font-size:11px;font-weight:bold">РЕКЛАМА PEKAP MOBILE</div>
-<h3 id="ad-t" style="margin:10px 0 6px">😱 99% НЕ МОГУТ СПАСТИ CHEL!</h3><p id="ad-s" style="font-size:12.5px;color:#aaa;margin:0">Смотри 5 сек, чтобы открыть решение!</p>
-<div class="bar"><div class="fill" id="ad-fill"></div></div><button class="btn" id="ad-btn" style="width:100%" onclick="closeAd()">Ждите 5 сек...</button></div></div><script>
+<button class="btn" id="ad-btn" style="width:100%" onclick="closeAd()">Ждите 5 сек...</button></div></div><script>
 
 const WORLDS=[
   "Мир 1 • Основы и Pedmir","Мир 2 • Движение и prepek","Мир 3 • Платформы и zogl","Мир 4 • Здоровье и lofa",
@@ -327,45 +319,11 @@ function showAnswerReward(){
   const m=document.getElementById("msg"); m.className="msg ok"; m.textContent="💡 Решение: "+puzzle.ans.filter(x=>x!=="\n").join(" ");
 }
 function openAd(){
-  const cfg = window.PEKAP_ADS || {};
-  if (cfg.yandexBlockId && window.Ya && window.Ya.Context) {
-    window.yaContextCb.push(() => {
-      Ya.Context.AdvManager.render({
-        blockId: cfg.yandexBlockId,
-        type: "rewarded",
-        onRewarded: () => showAnswerReward(),
-        onError: () => { if(typeof runFallbackAd==="function") runFallbackAd(); }
-      });
-    });
-    return;
+  const url = (window.PEKAP_ADS && window.PEKAP_ADS.directAdUrl) ? window.PEKAP_ADS.directAdUrl.trim() : "";
+  if (url) {
+    window.open(url, "_blank");
   }
-  if (cfg.directAdUrl) {
-    window.open(cfg.directAdUrl, "_blank");
-    showAnswerReward();
-    return;
-  }
-  if (ysdk && ysdk.adv) {
-    ysdk.adv.showRewardedVideo({
-      callbacks: {
-        onRewarded: () => {
-          const m=document.getElementById("msg"); m.className="msg ok"; m.textContent="💡 Решение: "+puzzle.ans.filter(x=>x!=="\n").join(" ");
-        },
-        onError: () => { runFallbackAd(); }
-      }
-    });
-    return;
-  }
-  runFallbackAd();
-}
-function runFallbackAd(){
-  adReady=false; const b=document.getElementById("ad-btn"), fl=document.getElementById("ad-fill");
-  fl.style.width="0%"; document.getElementById("ad-ov").style.display="flex";
-  let s=5; b.textContent=`Ждите ${s} сек...`; clearInterval(adT);
-  adT=setInterval(()=>{s--;fl.style.width=`${(5-s)*20}%`;if(s>0)b.textContent=`Ждите ${s} сек...`;else{clearInterval(adT);adReady=true;b.textContent="✖ Закрыть и показать ответ";}},1000);
-}
-function closeAd(){
-  if(!adReady)return; document.getElementById("ad-ov").style.display="none";
-  const m=document.getElementById("msg"); m.className="msg ok"; m.textContent="💡 Решение: "+puzzle.ans.filter(x=>x!=="\n").join(" ");
+  showAnswerReward();
 }
 function chel(c,x,y,lt,cr){const h=cr?20:32,yy=y+(32-h),cx=x+7;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(cx,yy+4,4,0,6.28);c.moveTo(cx,yy+8);c.lineTo(cx,yy+h-9);c.moveTo(cx-7,yy+13);c.lineTo(cx+8,yy+13);c.moveTo(cx,yy+h-9);c.lineTo(cx-5,yy+h);c.moveTo(cx,yy+h-9);c.lineTo(cx+5,yy+h);c.stroke();
 if(lt){c.fillStyle="#222";c.fillRect(cx+7,yy+10,10,5);c.strokeRect(cx+7,yy+10,10,5);c.fillStyle="rgba(255,245,204,.28)";c.beginPath();c.moveTo(cx+17,yy+12);c.lineTo(cx+120,yy-16);c.lineTo(cx+120,yy+40);c.fill();}}
