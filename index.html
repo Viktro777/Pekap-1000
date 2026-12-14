@@ -1,296 +1,379 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PEKAP: 10 Миров • 1000 Уровней</title>
-<style>*{box-sizing:border-box;font-family:Consolas,monospace;-webkit-tap-highlight-color:transparent}
-body{background:#050505;color:#fff;margin:0;padding:0;display:flex;justify-content:center}
-.phone{width:100%;max-width:540px;min-height:100vh;border-left:2px solid #222;border-right:2px solid #222;background:#0a0a0a;display:flex;flex-direction:column}
-.top-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #262626;background:#0f0f0f;position:sticky;top:0;z-index:20}
-.top-bar b{font-size:15px}.badge{background:#18181b;border:1px solid #38bdf8;color:#38bdf8;padding:4px 9px;border-radius:12px;font-size:12px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #262626;background:#090909}
-.tab{padding:11px;text-align:center;font-weight:bold;font-size:13px;color:#888;cursor:pointer;border:none;background:none}
-.tab.act{color:#fff;border-bottom:3px solid #38bdf8;background:#111}
-.screen{padding:14px;flex:1;display:none}.screen.act{display:block}
-.world-sel{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:12px}
-.w-pill{flex:0 0 auto;background:#141414;border:1px solid #333;color:#ccc;padding:8px 12px;border-radius:10px;cursor:pointer;font-size:12px;text-align:left}
-.w-pill.act{border-color:#38bdf8;background:#0c1e2e;color:#fff}
-.lvl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.l-cell{aspect-ratio:1;border:1px solid #333;background:#121212;color:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:14px;cursor:pointer}
-.l-cell.done{background:#063729;border-color:#34d399;color:#6ee7b7}.l-cell.cur{border:2px solid #38bdf8;background:#0c2233}
-.l-cell span{font-size:10px;margin-top:2px}
-.card{border:1px solid #2e2e2e;background:#111;border-radius:12px;padding:12px;margin-bottom:12px}
-.w-name{color:#facc15;font-size:12px;margin-bottom:4px}.q-txt{font-size:14.5px;font-weight:bold;line-height:1.4}
-.diff-tag{display:inline-block;margin-top:6px;font-size:11px;padding:2px 8px;border-radius:6px;background:#1e1b4b;color:#a5b4fc}
-canvas{width:100%;height:175px;background:#000;border:1px solid #333;border-radius:10px;display:block;margin-bottom:12px}
-.slot{min-height:64px;border:2px dashed #444;background:#000;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-.code-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:32px;padding-bottom:6px;border-bottom:1px dashed #222}
-.code-row:last-child{border-bottom:none;padding-bottom:0}
-.ln-num{color:#555;font-size:12px;width:18px;user-select:none}
-.tok.nl{background:#1e1b4b;color:#a5b4fc;border:1px solid #4338ca}
-.slot.ok{border:2px solid #34d399}.slot.err{border:2px solid #f87171}
-.pool{display:flex;flex-wrap:wrap;gap:7px;padding:10px;background:#070707;border:1px solid #222;border-radius:10px;margin-bottom:12px}
-.tok{background:#fff;color:#000;border:none;border-radius:8px;padding:8px 11px;font-size:13px;font-weight:bold;cursor:pointer}
-.tok.pl{background:#0f2942;color:#38bdf8;border:1px solid #38bdf8}.tok.used{opacity:.22;pointer-events:none}
-.act-row{display:grid;grid-template-columns:1fr auto auto;gap:8px}
-.btn{background:#fff;color:#000;border:none;border-radius:10px;padding:12px;font-weight:bold;font-size:13.5px;cursor:pointer}
-.btn.sec{background:#181818;color:#fff;border:1px solid #444;padding:12px 14px}.btn.ad{background:#facc15;color:#000;padding:12px 14px}
-.btn.nxt{background:#34d399;color:#000;width:100%;margin-top:10px;display:none}
-.msg{margin-top:10px;padding:10px;border-radius:8px;background:#121212;border-left:3px solid #555;font-size:12.5px}
-.msg.ok{border-color:#34d399;color:#6ee7b7}.msg.err{border-color:#f87171;color:#fca5a5}
-
-</style><link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="PEKAP 1000">
-<script>window.ADSTERRA_URL = "https://asiafilm.org";</script>
-</head><body><div class="phone">
-<div class="top-bar"><b>📱 PEKAP QUEST 1000</b><span class="badge" id="tot-stat">Пройдено: 0 / 1000</span></div>
-<div class="tabs"><button class="tab act" id="t-play" onclick="switchTab('play')">🎮 ИГРАТЬ</button><button class="tab" id="t-map" onclick="switchTab('map')">🗺 10 МИРОВ (1000)</button></div>
-<div class="screen act" id="sc-play">
-  <div class="card"><div class="w-name" id="w-name"></div><div class="q-txt" id="q-txt"></div><span class="diff-tag" id="diff-tag"></span></div>
-  <canvas id="cv" width="360" height="175"></canvas>
-  <div class="slot" id="slot"></div><div class="pool" id="pool"></div>
-  <div class="act-row"><button class="btn" onclick="check()">▶ ЗАПУСТИТЬ</button><button class="btn sec" onclick="chosen=[];rowsChosen=Array.from({length:puzzle.lineCount||1},()=>[]);activeRow=0;render()">↺</button><button class="btn ad" onclick="openAd()">📺 Подсказка</button></div>
-  <button class="btn nxt" id="btn-nxt" onclick="nextLvl()">СЛЕДУЮЩИЙ УРОВЕНЬ ▶</button>
-  <div class="msg" id="msg">Собирай блоки по порядку и нажимай «▶ ЗАПУСТИТЬ».</div>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PEKAP: 1000 Уровней (Brain Out Edition)</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:Consolas,monospace}
+body{margin:0;background:#050505;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #fff;background:#000}
+.btn{background:#fff;color:#000;border:none;padding:8px 12px;font-weight:bold;cursor:pointer;border-radius:4px}
+.btn-dark{background:#0a0a0a;color:#fff;border:1px solid #fff;padding:7px 10px;cursor:pointer;border-radius:4px}
+#arena{position:relative;flex:1;background:#030303;border-bottom:1px solid #fff;overflow:hidden;touch-action:none}
+#task-box{padding:10px 14px;background:#080808;border-bottom:1px solid #333;font-size:15px;line-height:1.35}
+.drag-word{display:inline-block;border:1px dashed #38bdf8;color:#38bdf8;padding:1px 6px;border-radius:4px;cursor:pointer}
+#code-zone{min-height:54px;padding:8px 12px;background:#000;border-bottom:1px solid #fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#pool-zone{padding:10px 12px;background:#070707;display:flex;flex-wrap:wrap;gap:8px;max-height:145px;overflow-y:auto}
+.chip{background:#111;color:#fff;border:1px solid #fff;padding:7px 11px;border-radius:4px;font-size:14px;cursor:pointer}
+.obj{position:absolute;border:2px solid #fff;background:#0a0a0a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;border-radius:6px;touch-action:none}
+#scratch-canvas{position:absolute;inset:0;z-index:20;pointer-events:auto}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:50;text-align:center}
+#worlds-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:420px;max-height:65vh;overflow-y:auto;margin:12px 0}
+</style>
+</head>
+<body>
+<header>
+  <div id="lvl-title" style="font-weight:bold;font-size:15px">УРОВЕНЬ 1 / 1000</div>
+  <div style="display:flex;gap:6px">
+    <button class="btn-dark" onclick="openWorlds()">🗺 МИРЫ</button>
+    <button class="btn-dark" onclick="showHint()">💡</button>
+    <button class="btn-dark" onclick="loadLevel(curLvl)">↺</button>
+  </div>
+</header>
+<div id="task-box">Загрузка...</div>
+<div id="arena"></div>
+<div id="code-zone"></div>
+<div id="pool-zone"></div>
+<div style="display:flex;gap:8px;padding:10px 12px;background:#000;border-top:1px solid #333">
+  <button class="btn" style="flex:1;font-size:15px" onclick="runCode()">▶ ЗАПУСТИТЬ</button>
+  <button class="btn-dark" onclick="clearCode()">ОЧИСТИТЬ</button>
 </div>
-<div class="screen" id="sc-map"><div class="world-sel" id="w-sel"></div><div class="lvl-grid" id="l-grid"></div></div>
-</div>
+<div id="modal"></div>
 <script>
-
-const WORLDS=[
-  "Мир 1 • Основы и Pedmir","Мир 2 • Движение и prepek","Мир 3 • Платформы и zogl","Мир 4 • Здоровье и lofa",
-  "Мир 5 • Подбор и рука Grand","Мир 6 • Свет и фонарик pkoaf","Мир 7 • Цвета Vamz и sPektr","Мир 8 • Время Seksha и dipaut",
-  "Мир 9 • Условия pska и тряска","Мир 10 • Мастер-микс PEKAP"
+const WORLDS = [
+  "1. Обманки Brain Out", "2. Слои Paslop {N}", "3. Тряска и Гравитация",
+  "4. Ветвление varysh", "5. Морфинг Hamal", "6. Тьма и Фонарик Pkoaf",
+  "7. Хоккей и Рикошеты", "8. Инверсия Мира", "9. Магнитные Ловушки", "10. Бездна Демиурга"
 ];
-let doneSet=new Set(JSON.parse(localStorage.getItem("pekap_1000_done")||"[]"));
-let curW=0,curL=1,puzzle=null,chosen=[],pool=[],solved=false,tick=0,adReady=false,adT=null;
 
-function seeded(n){let x=Math.sin(n*9973)*10000;return x-Math.floor(x);}
-const sInt=(s,a,b)=>Math.floor(seeded(s)*(b-a+1))+a;
-const sPick=(s,arr)=>arr[Math.floor(seeded(s)*arr.length)];
-
-function buildLevel(wIdx,lNum){
-  const gid=wIdx*100+lNum, tier=lNum<=25?"Новичок":(lNum<=60?"Средний":(lNum<=85?"Сложный":"Хардкор"));
-  const x=sInt(gid+1,60,340), y=sInt(gid+2,0,180), jh=sInt(gid+3,3,8), sec=sInt(gid+7,2,9);
-  const hp=sPick(gid+4,["-25","-45","-60","+20","+50"]), k=sPick(gid+5,["Space","Shift","E","F","H","LMB","RMB","MMB"]);
-  const col=sPick(gid+6,["#FFA500","#00FF88","#38BDF8","#FF4444"]), msgTxt=sPick(gid+8,['"СТАРТ!"','"ГОТОВО!"','"ВНИМАНИЕ!"','"ПОБЕДА!"']);
-  const extra=["Ped","Pid","Dip","zogl","nezogl","kapa","koja","[0 0]","Grand","Vamz","Chel"];
-  const mType=(lNum + wIdx*3) % 10;
-  let q="",ans=[],sc="chel";
-
-  if(wIdx===0){
-    const sub=(lNum-1)%8;
-    if(sub===0){q=`Создай игровое окно размером ${800+(lNum%10)*20} на ${500+(lNum%5)*20}.`;ans=["Pedmir",String(800+(lNum%10)*20),String(500+(lNum%5)*20)];sc="world";}
-    else if(sub===1){q=`Заспавни персонажа Chel на координатах [${x} ${y}].`;ans=["Ped","Chel",`[${x} ${y}]`];sc="chel";}
-    else if(sub===2){q=`Выведи надпись ${msgTxt} в точке [${x} ${y}].`;ans=["Ped","print",msgTxt,`[${x} ${y}]`];sc="timer";}
-    else if(sub===3){q=`Заспавни увеличенного в 2 раза Chel на полу [${x} 0].`;ans=["Ped","Chel",`[${x} 0]`,"Dipant","2"];sc="chel";}
-    else if(sub===4){q=`Создай Chel в [${x} 0], подожди ${sec} сек и удали его.`;ans=["Ped","Chel",`[${x} 0]`,"dipaut",`(${sec})`,"Pid","Chel"];sc="chel";}
-    else if(sub===5){q=`Запусти обратный отсчёт от 60 до 0 в точке [350 430].`;ans=["Ped","TikBis","60-","[350 430]"];sc="timer";}
-    else if(sub===6){q=`Через ${sec} сек после старта заспавни толпу из 20 человечков Chel.`;ans=["Seksha",`(${sec})`,"Ped","Chel","20"];sc="crowd";}
-    else{q=`Создай мир 800 500, заспавни Chel [120 0] и напиши ${msgTxt} в [300 350].`;ans=["Pedmir","800","500","Ped","Chel","[120 0]","Ped","print",msgTxt,"[300 350]"];sc="chel";}
-  }else if(wIdx===1){
-    const sub=(lNum-1)%6;
-    if(sub===0){q=`Назначь прыжок высотой ${jh} на клавишу ${k}.`;ans=["pekjump",String(jh),`prepek(${k})`];sc="jump";}
-    else if(sub===1){q=`Назначь Chel движение вправо на клавишу ${k}.`;ans=["Pektin","Chel","perdia",`prepek(${k})`];sc="move";}
-    else if(sub===2){q=`Назначь Chel движение влево на клавишу ${k}.`;ans=["Pektin","Chel","vpekrid",`prepek(${k})`];sc="move";}
-    else if(sub===3){q=`Назначь Chel присед на удержание клавиши ${k}.`;ans=["Pektin","Chel","prisel",`prepek(${k})`];sc="move";}
-    else if(sub===4){q=`Сделай шаг вправо на D и прыжок высотой ${jh} на Space.`;ans=["Pektin","Chel","perdia","prepek(D)","pekjump",String(jh),"prepek(Space)"];sc="jump";}
-    else{q=`Собери полное управление: вправо D, влево A, присед Shift, прыжок ${jh} на Space.`;ans=["Pektin","Chel","perdia","prepek(D)","vpekrid","prepek(A)","prisel","prepek(Shift)","pekjump",String(jh),"prepek(Space)"];sc="move";}
-  }else if(wIdx===2){
-    const sub=(lNum-1)%5;
-    if(sub===0){q=`Поставь твёрдую платформу pekstand в [${x} ${y}].`;ans=["Ped","pekstand",`[${x} ${y}]`,"zogl"];sc="plat";}
-    else if(sub===1){q=`Поставь прозрачную вертикальную стену pekbatch в [${x} ${y}].`;ans=["Ped","pekbatch",`[${x} ${y}]`,"nezogl"];sc="wall";}
-    else if(sub===2){q=`Поставь твёрдую платформу [${x} ${y}] под углом наклона 15 градусов.`;ans=["Ped","pekstand",`[${x} ${y}]`,"dt","15","zogl"];sc="plat";}
-    else if(sub===3){q=`Заспавни Chel [180 190] над прозрачной платформой [150 110], чтобы он провалился вниз!`;ans=["Ped","Chel","[180 190]","Ped","pekstand","[150 110]","nezogl"];sc="ghost";}
-    else{q=`Построй ступеньки: твёрдая платформа [${x} 90] и вторая выше в [${x+120} 180].`;ans=["Ped","pekstand",`[${x} 90]`,"zogl","Ped","pekstand",`[${x+120} 180]`,"zogl"];sc="plat";}
-  }else if(wIdx===3){
-    const sub=(lNum-1)%4;
-    if(sub===0){q=`Создай полоску здоровья ChelHP на 100 в [250 430].`;ans=["Ped","ChelHP","H100P","[250 430]"];sc="hp";}
-    else if(sub===1){q=`Измени здоровье Chel на ${hp} при нажатии ${k}.`;ans=["Chel","lofa",hp,`prepek(${k})`];sc="hp";}
-    else if(sub===2){q=`Прибавь +20 здоровья через оператор Pektin при нажатии J.`;ans=["Pektin","Chel","lofa","+20","prepek(J)"];sc="hp";}
-    else{q=`Создай шкалу H100P [250 430], отними 45 HP на H и добавь +20 HP на J.`;ans=["Ped","ChelHP","H100P","[250 430]","Chel","lofa","-45","prepek(H)","Pektin","Chel","lofa","+20","prepek(J)"];sc="hp";}
-  }else if(wIdx===4){
-    const sub=(lNum-1)%4;
-    if(sub===0){q=`Разреши Chel подобрать фонарик pkoaf кнопкой ${k}.`;ans=["Pektin","Chel","magpedy",`prepek(${k})`,"pkoaf"];sc="pick";}
-    else if(sub===1){q=`Прикрепи фонарик pkoaf к правой руке персонажа Chel.`;ans=["pkoaf","Kropid","Chel","Grand"];sc="hand";}
-    else if(sub===2){q=`Если фонарик подобран (-prepek pkoaf-), удали его с пола в [${x} 10].`;ans=["pska","-prepek pkoaf-","top top","Pid","pkoaf",`[${x} 10]`];sc="pick";}
-    else{q=`Поставь фонарик [${x} 10], разреши подбор на LMB и прикрепи к руке Grand.`;ans=["Ped","pkoaf",`[${x} 10]`,"Pektin","Chel","magpedy","prepek(LMB)","pkoaf","pkoaf","Kropid","Chel","Grand"];sc="hand";}
-  }else if(wIdx===5){
-    const sub=(lNum-1)%4;
-    if(sub===0){q=`Включи фонарик pkoaf командой (ON).`;ans=["pkoaf","koja"];sc="hand";}
-    else if(sub===1){q=`Выключи фонарик pkoaf командой (OFF).`;ans=["pkoaf","kapa"];sc="dark";}
-    else if(sub===2){q=`Назначь включение/выключение фонарика pkoaf на клавишу F.`;ans=["pkoaf","popit","(F)"];sc="hand";}
-    else{q=`Поставь фонарик [${x} ${y}], выключи через ${sec} сек и включи через 8 сек.`;ans=["Ped","pkoaf",`[${x} ${y}]`,"Seksha",`(${sec})`,"pkoaf","kapa","Seksha","(8)","pkoaf","koja"];sc="hand";}
-  }else if(wIdx===6){
-    const sub=(lNum-1)%4;
-    if(sub===0){q=`Создай твёрдый шар bis в [${x} ${y}] с цветом ${col}.`;ans=["Ped","bis",`[${x} ${y}]`,"sPektr",col,"zogl"];sc="color";}
-    else if(sub===1){q=`Покрась ТОЛЬКО этот шар в [${x} ${y}] в ${col} через строчный Vamz.`;ans=["Ped","bis",`[${x} ${y}]`,"Vamz","sPektr",col,"zogl"];sc="color";}
-    else if(sub===2){q=`Задай глобальный цвет ${col} для всех объектов ниже и создай шар [${x} ${y}].`;ans=["Vamz","sPektr",col,"Ped","bis",`[${x} ${y}]`,"zogl"];sc="color";}
-    else{q=`Создай шар [${x} ${y}] цвета ${col} на переднем слое Paslop {1}.`;ans=["Ped","bis",`[${x} ${y}]`,"sPektr",col,"Paslop","{1}","zogl"];sc="color";}
-  }else if(wIdx===7){
-    const sub=(lNum-1)%4;
-    if(sub===0){q=`Запусти обратный таймер TikBis 60- в [350 430].`;ans=["Ped","TikBis","60-","[350 430]"];sc="timer";}
-    else if(sub===1){q=`Выведи ${msgTxt} в [${x} ${y}] и удали через паузу ${sec} сек.`;ans=["Ped","print",msgTxt,`[${x} ${y}]`,"dipaut",`(${sec})`,"Pid","print"];sc="timer";}
-    else if(sub===2){q=`Через ${sec} сек после старта выведи надпись ${msgTxt} в [300 250].`;ans=["Seksha",`(${sec})`,"Ped","print",msgTxt,"[300 250]"];sc="timer";}
-    else{q=`Упакуй команду в контейнер Pachka Блок1.`;ans=["Ped","Pachka","Блок1"];sc="timer";}
-  }else if(wIdx===8){
-    const sub=(lNum-1)%4;
-    if(sub===0){q=`Запусти тряску игрового мира мощностью 5 на ${sec} сек.`;ans=["Dip","tusa","5",`(${sec})`];sc="shake";}
-    else if(sub===1){q=`Запусти тряску самого окна Windows мощностью 4 на ${sec} сек.`;ans=["Dip","Dekped","tusa","4",`(${sec})`];sc="shake";}
-    else if(sub===2){q=`Через ${sec} сек потряси окно Windows мощностью 6 на 2 сек.`;ans=["Seksha",`(${sec})`,"Dip","Dekped","tusa","6","(2)"];sc="shake";}
-    else{q=`При подборе фонарика (-Chel magpedy pkoaf [200 10]-) прикрепи его к руке Grand.`;ans=["pska","-Chel magpedy pkoaf [200 10]-","top top","pkoaf","Kropid","Chel","Grand"];sc="hand";}
-  }else{
-    const sub=(lNum-1)%3;
-    if(sub===0){q=`КОМБО #${lNum}: Создай Chel [100 0], прыжок ${jh} на Space и платформу [${x} 110] zogl.`;ans=["Ped","Chel","[100 0]","pekjump",String(jh),"prepek(Space)","Ped","pekstand",`[${x} 110]`,"zogl"];sc="plat";}
-    else if(sub===1){q=`КОМБО #${lNum}: Фонарик [${x} 10], подбор на LMB, крепление к руке Grand и свет koja.`;ans=["Ped","pkoaf",`[${x} 10]`,"Pektin","Chel","magpedy","prepek(LMB)","pkoaf","pkoaf","Kropid","Chel","Grand","pkoaf","koja"];sc="hand";}
-    else{q=`ФИНАЛ МИРА 10 (Ур. ${lNum}): Мир 900 540, Chel [80 0], шар [${x} 160] цвета ${col} и тряска tusa 4 (2).`;ans=["Pedmir","900","540","Ped","Chel","[80 0]","Ped","bis",`[${x} 160]`,"sPektr",col,"zogl","Dip","tusa","4","(2)"];sc="color";}
-  }
-  const distract=extra.filter(w=>!ans.includes(w)).slice(0,lNum<=25?2:(lNum<=65?3:4));
-  const ansLines = [];
-  let curLn = [];
-  ans.forEach((w, idx) => {
-    const prevW = idx > 0 ? ans[idx - 1] : ""; const afterChain = curLn.includes("dipaut") || prevW === "top top" || curLn[0] === "Pektin" || curLn[0] === "Vamz"; const isNewCmd = idx > 0 && /^(Pedmir|Ped|Pid|Dip|Seksha|Pektin|Vamz|pska|pkoaf)$/i.test(w) && curLn.length > 0 && !afterChain;
-    if (isNewCmd) { ansLines.push("\n"); }
-    curLn.push(w);
-    ansLines.push(w);
-  });
-  const manualNL = (lNum >= 50);
-  const poolBase = manualNL ? ansLines : ansLines.filter(x => x !== "\n");
-  const hasNL = manualNL && ansLines.includes("\n");
-  const fullPool = [...poolBase, ...distract, ...(hasNL ? ["\n"] : [])];
-  const lineCount = ansLines.filter(x => x === "\n").length + 1;
-  return {gid,tier,q,ans:ansLines,pool:fullPool,sc,col,manualNL,lineCount};
-}
-function switchTab(t){
-  document.getElementById("t-play").classList.toggle("act",t==="play");
-  document.getElementById("t-map").classList.toggle("act",t==="map");
-  document.getElementById("sc-play").classList.toggle("act",t==="play");
-  document.getElementById("sc-map").classList.toggle("act",t==="map");
-  if(t==="map") renderMap();
-}
-function renderMap(){
-  document.getElementById("w-sel").innerHTML=WORLDS.map((w,i)=>{
-    let cnt=0; for(let k=1;k<=100;k++) if(doneSet.has(i*100+k)) cnt++;
-    return `<button class="w-pill ${i===curW?'act':''}" onclick="curW=${i};renderMap()"><b>Мир ${i+1}</b><br>${cnt}/100 ✅</button>`;
-  }).join("");
-  let cells="";
-  for(let i=1;i<=100;i++){
-    const id=curW*100+i, isD=doneSet.has(id), isC=(i===curL);
-    cells+=`<div class="l-cell ${isD?'done':''} ${isC?'cur':''}" onclick="startLvl(${curW},${i})">${i}<span>${isD?'✅':(isC?'▶':'•')}</span></div>`;
-  }
-  document.getElementById("l-grid").innerHTML=cells;
-}
-let rowsChosen=[[]], activeRow=0;
-function startLvl(w,l){
-  curW=w; curL=l; solved=false; chosen=[]; puzzle=buildLevel(w,l);
-  rowsChosen=Array.from({length:puzzle.lineCount||1},()=>[]);
-  activeRow=0;
-  pool=[...puzzle.pool].sort(()=>Math.random()-.5);
-  document.getElementById("w-name").textContent=`${WORLDS[w]} • УРОВЕНЬ ${l} / 100`;
-  document.getElementById("q-txt").textContent=puzzle.q;
-  document.getElementById("diff-tag").textContent="Сложность: "+puzzle.tier;
-  document.getElementById("slot").className="slot";
-  document.getElementById("btn-nxt").style.display="none";
-  document.getElementById("msg").className="msg";
-  document.getElementById("msg").textContent="Нажимай на блоки слов снизу, чтобы собрать строку.";
-  document.getElementById("tot-stat").textContent=`Пройдено: ${doneSet.size} / 1000`;
-  switchTab("play"); render();
-}
-function pickTok(i){
-  if(solved) return;
-  if(puzzle.manualNL){
-    if(!chosen.includes(i)){ chosen.push(i); render(); }
-  } else {
-    if(rowsChosen.flat().includes(i)) return;
-    rowsChosen[activeRow].push(i);
-    if(activeRow < rowsChosen.length - 1){
-      const expectedLines = [[]];
-      puzzle.ans.forEach(w => { if(w==="\n") expectedLines.push([]); else expectedLines[expectedLines.length-1].push(w); });
-      if(rowsChosen[activeRow].length >= (expectedLines[activeRow]||[]).length) activeRow++;
+const HANDCRAFTED = [
+  {
+    t: 'Помоги <span class="drag-word" id="dw-chel">Chel</span> попасть на платформу, но внизу его нет!',
+    hint: 'Нажми прямо на синее слово «Chel» внутри текста задания выше, чтобы вставить его в код!',
+    pool: ['Ped', '[140 160]', 'Pekstand/1', 'zogl'],
+    setup(arena) {
+      addObj(arena, 'plat', 100, 210, 140, 26, 'ПЕКСТАНД');
+      document.getElementById('dw-chel').onclick = () => addChipToCode('Chel');
+    },
+    check(c) { return (c.includes('Ped') && c.includes('Chel')) || c.join(' ') === 'Chel'; },
+    altWin: 'Хитрость Brain Out: ты вытащил слово прямо из условия!'
+  },
+  {
+    t: 'Сотри чёрный туман пальцем и удали ловушку <span class="drag-word">bis/1</span>!',
+    hint: 'Потри пальцем по экрану арены, а затем собери: Pid bis/1 (или тапни по ловушке 3 раза).',
+    pool: ['Pid', 'Ped', 'Dip', 'bis/1', 'Chel', 'nezogl'],
+    setup(arena) {
+      const b = addObj(arena, 'trap', 135, 110, 70, 70, 'bis/1');
+      let taps = 0;
+      b.onclick = () => { taps++; b.style.transform = `scale(${1 - taps*0.2})`; if (taps >= 3) winLevel('Секрет: ты разбил ловушку тапами!'); };
+      addScratchLayer(arena, 'ПОТРИ ЭКРАН ПАЛЬЦЕМ');
+    },
+    check(c) { return c[0] === 'Pid' && c[1] === 'bis/1'; }
+  },
+  {
+    t: 'Сделай так, чтобы Chel прошёл через огромную стену (высота 180)!',
+    hint: 'Увеличь Chel через Dipant 4, сделай стену прозрачной (nezogl) ИЛИ перетащи Chel пальцем через верх!',
+    pool: ['Chel', 'Dipant', '4', 'pekbatch/1', 'nezogl', 'zogl', 'Paslop {0}'],
+    setup(arena) {
+      addObj(arena, 'wall', 175, 65, 34, 175, 'СТЕНА 180');
+      const ch = addObj(arena, 'chel', 55, 180, 36, 56, 'Chel', true);
+      ch.onDragEnd = (x) => { if (x > 215) winLevel('Нелинейный ход: ты перенёс Chel вручную!'); };
+    },
+    check(c) {
+      const s = c.join(' ');
+      return (s.includes('Chel') && s.includes('Dipant') && s.includes('4')) || (s.includes('pekbatch/1') && s.includes('nezogl'));
     }
-    render();
+  },
+  {
+    t: 'Спрячь ключ за воротами! У ворот сейчас слой <b>Paslop {5}</b>.',
+    hint: 'Поставь ключу слой ниже 5 (Paslop {1}) ИЛИ перетащи ключ пальцем прямо за ворота.',
+    pool: ['bis/1', 'Paslop {1}', 'Paslop {10}', 'Chel', 'Paslop {0}', 'nezogl'],
+    setup(arena) {
+      const g = addObj(arena, 'gate', 130, 80, 120, 130, 'ВОРОТА {5}');
+      g.style.zIndex = 5; g.style.background = '#181818';
+      const k = addObj(arena, 'key', 40, 120, 56, 44, 'КЛЮЧ', true);
+      k.style.zIndex = 6;
+      k.onDragEnd = (x, y) => { if (x > 135 && x < 220 && y > 85 && y < 180) { k.style.zIndex = 2; winLevel('Ключ спрятан за воротами!'); } };
+    },
+    check(c) { const s = c.join(' '); return s.includes('bis/1') && s.includes('Paslop {1}'); }
+  },
+  {
+    t: 'Солнце слепит глаза! Сделай ночь и включи фонарик <b>Pkoaf</b>.',
+    hint: 'Утащи солнце пальцем за край экрана ИЛИ напиши: Pkoaf koja',
+    pool: ['Pkoaf', 'koja', 'kapa', 'Dip', 'Pid', 'sPektr #000'],
+    setup(arena) {
+      arena.style.background = '#e5e5e5';
+      const sun = addObj(arena, 'sun', 235, 20, 64, 64, '☀ СОЛНЦЕ', true);
+      sun.style.borderRadius = '50%'; sun.style.background = '#fff'; sun.style.color = '#000';
+      sun.onDragEnd = (x, y) => { if (x < -20 || x > arena.clientWidth - 20 || y < -20) { arena.style.background = '#050505'; winLevel('Ты убрал солнце за экран — наступила ночь!'); } };
+    },
+    check(c) { const s = c.join(' '); return s.includes('Pkoaf') && s.includes('koja'); }
+  },
+  {
+    t: 'Не нажимай красную кнопку! Пройди уровень хитростью.',
+    hint: 'Кнопка ЗАПУСТИТЬ здесь ловушка! Нажми прямо на текст «УРОВЕНЬ 6 / 1000» в шапке экрана.',
+    pool: ['Ped', 'Chel', 'Dip', 'tusa', 'Pid', 'pska'],
+    setup(arena) {
+      const b = addObj(arena, 'bomb', 110, 95, 140, 54, 'НЕ НАЖИМАЙ!');
+      b.style.borderColor = '#ff3b30'; b.style.color = '#ff3b30';
+      b.onclick = () => { arena.style.background = '#450a0a'; setTimeout(()=>arena.style.background='#030303', 300); };
+      document.getElementById('lvl-title').onclick = () => { if (curLvl === 6) winLevel('Гениально! Ты нажал на заголовок вместо ложной кнопки!'); };
+    },
+    check() { return false; }
+  },
+  {
+    t: 'Разбуди спящего великана! Команды <b>tusa</b> нет — <b>ПОТРЯСИ ТЕЛЕФОН</b>!',
+    hint: 'Потряси сам смартфон в руках (сработает датчик акселерометра) ИЛИ быстро потапай по великану 6 раз!',
+    pool: ['Ped', 'Chel', 'Dipma', 'nezogl', 'kapa', 'Paslop {0}'],
+    setup(arena) {
+      let taps = 0;
+      const g = addObj(arena, 'giant', 105, 85, 145, 95, '💤 ВЕЛИКАН (ТРЯСИ!)');
+      window.onPhoneShake = () => { if (curLvl === 7) winLevel('ДАТЧИК СРАБОТАЛ! Ты разбудил великана тряской телефона!'); };
+      g.onclick = () => { taps++; g.innerText = `💤 ВЕЛИКАН (${taps}/6)`; if (taps >= 6) winLevel('Ты разбудил великана серией ударов!'); };
+    },
+    check() { return false; }
+  },
+  {
+    t: 'Если клавиша зажата (koja) — ускорься, <b>ИНАЧЕ</b> — сбрось скорость!',
+    hint: 'Используй ветвление ИНАЧЕ (varysh): pska -koja- top top Bomkl 15 varysh Bomkl 5',
+    pool: ['pska', '-koja-', 'top top', 'Bomkl 15', 'varysh', 'Bomkl 5', 'Seksha (2)'],
+    setup(arena) { addObj(arena, 'car', 40, 140, 95, 44, 'CHEL [5]'); },
+    check(c) { const s = c.join(' '); return s.includes('pska') && s.includes('top top') && s.includes('varysh'); }
   }
+];
+function buildProceduralLevel(lvl) {
+  const wIdx = Math.floor((lvl - 1) / 100);
+  const sub = (lvl - 1) % 7;
+  const templates = [
+    {
+      t: `[Мир ${wIdx+1} • Ур.${lvl}] Мост обрушен! Продли <b>Pekstand/1</b> до 280 или перенеси <span class="drag-word" id="dw-p${lvl}">Chel</span> сам.`,
+      hint: 'Собери: Hamal (Pekstand/1 ip 280 (1)) ИЛИ перетащи Chel пальцем через пропасть к флагу!',
+      pool: ['Hamal', '(Pekstand/1 ip 280 (1))', 'Ped', 'Chel', 'nezogl', 'Paslop {2}'],
+      setup(arena) {
+        addObj(arena, 'br', 30, 180, 110, 24, 'МОСТ ip 110');
+        addObj(arena, 'fl', 275, 135, 44, 45, '🏁');
+        const ch = addObj(arena, 'ch', 45, 124, 34, 54, 'Chel', true);
+        ch.onDragEnd = (x) => { if (x > 255) winLevel('Нелинейный проход: перенос через пропасть!'); };
+      },
+      check(c) { const s = c.join(' '); return s.includes('Hamal') && s.includes('280'); }
+    },
+    {
+      t: `[Мир ${wIdx+1} • Ур.${lvl}] Враг в засаде под туманом! Сотри туман и примени <b>varysh</b> или удали врага.`,
+      hint: 'Потри серый туман пальцем, затем выбери: Pid pekbatch/1 (или pska -Drak- top top Pid pekbatch/1 varysh Dipma).',
+      pool: ['Pid', 'pekbatch/1', 'pska', '-Drak-', 'top top', 'varysh', 'Dipma'],
+      setup(arena) {
+        addObj(arena, 'en', 150, 100, 64, 90, 'ВРАГ #1');
+        addScratchLayer(arena, 'СОТРИ ТУМАН ПАЛЬЦЕМ');
+      },
+      check(c) { const s = c.join(' '); return s.includes('Pid') && s.includes('pekbatch/1'); }
+    },
+    {
+      t: `[Мир ${wIdx+1} • Ур.${lvl}] Забей шайбу <b>bis/1</b> в ворота! Ударь клюшкой или закати её пальцем.`,
+      hint: 'Используй: Chel Drak bis/1 ИЛИ перетащи шайбу пальцем прямо в створ ворот справа!',
+      pool: ['Chel', 'Drak', 'bis/1', 'Hamal', 'perdia 240', 'nezogl'],
+      setup(arena) {
+        addObj(arena, 'gt', 260, 95, 55, 105, 'ВОРОТА');
+        const pk = addObj(arena, 'pk', 70, 155, 36, 36, '⚫', true);
+        pk.style.borderRadius = '50%';
+        pk.onDragEnd = (x, y) => { if (x > 250 && y > 90 && y < 190) winLevel('ГОООЛ! Точный бросок в створ!'); };
+      },
+      check(c) { const s = c.join(' '); return s.includes('Drak') && s.includes('bis/1'); }
+    },
+    {
+      t: `[Мир ${wIdx+1} • Ур.${lvl}] Слова <b>tusa</b> в инвентаре нет! <b>ПОТРЯСИ ТЕЛЕФОН</b>, чтобы сбить замок!`,
+      hint: 'Потряси смартфон в руках (акселерометр сработает сам) ИЛИ быстро потапай по замку 5 раз.',
+      pool: ['Ped', 'Chel', 'Seksha (1)', 'nezogl', 'kapa', 'Dipma'],
+      setup(arena) {
+        let cnt = 0;
+        const lk = addObj(arena, 'lk', 115, 95, 120, 85, '🔒 ЗАМОК (ТРЯСИ!)');
+        window.onPhoneShake = () => { if (curLvl === lvl) winLevel('ТРЯСКА ТЕЛЕФОНА СРАБОТАЛА! Замок сорван!'); };
+        lk.onclick = () => { cnt++; lk.innerText = `🔒 (${cnt}/5)`; if (cnt >= 5) winLevel('Ты сбил замок серией ударов!'); };
+      },
+      check() { return false; }
+    },
+    {
+      t: `[Мир ${wIdx+1} • Ур.${lvl}] Выведи <b>Chel</b> на самый верхний слой <b>Paslop {100}</b> поверх всех преград!`,
+      hint: 'Собери: Chel Paslop {100} (по закону PEKAP слой 100 всегда рисуется поверх всех).',
+      pool: ['Chel', 'Paslop {100}', 'Paslop {0}', 'Ped', 'zogl', 'Kropid'],
+      setup(arena) {
+        const b1 = addObj(arena, 'b1', 90, 80, 160, 110, 'СЛОЙ {50}'); b1.style.zIndex = 10;
+      },
+      check(c) { const s = c.join(' '); return s.includes('Chel') && s.includes('Paslop {100}'); }
+    },
+    {
+      t: `[Мир ${wIdx+1} • Ур.${lvl}] Слово <span class="drag-word" id="dw-s${lvl}">Kropid</span> украли из панели! Найди его в условии!`,
+      hint: 'Нажми на синее слово «Kropid» прямо внутри текста задания сверху, затем добавь Grand.',
+      pool: ['Chel', 'Grand', '[7 38]', 'Pekstand/4', 'Ped', 'Dip'],
+      setup(arena) {
+        addObj(arena, 'st', 115, 115, 110, 44, 'КЛЮШКА #4');
+        const el = document.getElementById(`dw-s${lvl}`);
+        if (el) el.onclick = () => addChipToCode('Kropid');
+      },
+      check(c) { const s = c.join(' '); return s.includes('Kropid') && s.includes('Grand'); }
+    },
+    {
+      t: `[Мир ${wIdx+1} • Ур.${lvl}] Кнопка запуска сломана! Найди настоящий способ пройти уровень.`,
+      hint: 'Не жми ЗАПУСТИТЬ — нажми на номер уровня в шапке экрана или встряхни телефон!',
+      pool: ['Ped', 'Pid', 'Dip', 'tusa', 'koja', 'kapa'],
+      setup(arena) {
+        addObj(arena, 'err', 95, 100, 160, 64, 'ERROR 404: ЗАПУСК');
+        window.onPhoneShake = () => { if (curLvl === lvl) winLevel('Секретный обход через тряску телефона!'); };
+        document.getElementById('lvl-title').onclick = () => { if (curLvl === lvl) winLevel('Ты обошёл сломанную кнопку через шапку!'); };
+      },
+      check() { return false; }
+    }
+  ];
+  return templates[sub % templates.length];
 }
-function render(){
-  if(puzzle.manualNL){
-    let rows = [[]];
-    chosen.forEach((x, i) => {
-      if (pool[x] === "\n") rows.push([{x, i, isNl: true}]);
-      else rows[rows.length - 1].push({x, i, isNl: false});
+let curLvl = Number(localStorage.getItem('pekap_m_lvl') || 1);
+let solvedSet = new Set(JSON.parse(localStorage.getItem('pekap_m_solved') || '[]'));
+let selectedChips = [];
+let activeLevelObj = null;
+
+// Датчик тряски телефона (акселерометр devicemotion) для уровней вместо команды tusa
+let _lastShakeTs = 0;
+window.addEventListener('devicemotion', (e) => {
+  const acc = e.accelerationIncludingGravity || e.acceleration;
+  if (!acc) return;
+  const force = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+  if (force > 26 && Date.now() - _lastShakeTs > 900) {
+    _lastShakeTs = Date.now();
+    if (typeof window.onPhoneShake === 'function') window.onPhoneShake();
+  }
+});
+
+function getLevelData(n) {
+  if (n <= HANDCRAFTED.length) return HANDCRAFTED[n - 1];
+  return buildProceduralLevel(n);
+}
+
+function addObj(arena, id, x, y, w, h, text, draggable=false) {
+  const el = document.createElement('div');
+  el.className = 'obj';
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  el.style.width = w + 'px'; el.style.height = h + 'px';
+  el.innerHTML = text;
+  if (draggable) {
+    let sx=0, sy=0, ox=x, oy=y;
+    el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; ox = parseFloat(el.style.left); oy = parseFloat(el.style.top); el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if (!el.hasPointerCapture(e.pointerId)) return; el.style.left = (ox + e.clientX - sx) + 'px'; el.style.top = (oy + e.clientY - sy) + 'px'; });
+    el.addEventListener('pointerup', e => { if (el.hasPointerCapture(e.pointerId)) { el.releasePointerCapture(e.pointerId); if (el.onDragEnd) el.onDragEnd(parseFloat(el.style.left), parseFloat(el.style.top)); } });
+  }
+  arena.appendChild(el);
+  return el;
+}
+
+function addScratchLayer(arena, label) {
+  const cv = document.createElement('canvas');
+  cv.id = 'scratch-canvas';
+  arena.appendChild(cv);
+  setTimeout(() => {
+    cv.width = arena.clientWidth; cv.height = arena.clientHeight;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#1c1c1c'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#888'; ctx.font = 'bold 16px Consolas'; ctx.textAlign = 'center';
+    ctx.fillText(label, cv.width/2, cv.height/2);
+    ctx.globalCompositeOperation = 'destination-out';
+    let drawing = false;
+    cv.addEventListener('pointerdown', () => drawing = true);
+    cv.addEventListener('pointerup', () => drawing = false);
+    cv.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      const r = cv.getBoundingClientRect();
+      ctx.beginPath(); ctx.arc(e.clientX - r.left, e.clientY - r.top, 26, 0, Math.PI*2); ctx.fill();
     });
-    document.getElementById("slot").innerHTML = rows.map((r, rIdx) => {
-      const btns = r.map(item => item.isNl
-        ? `<button class="tok nl" onclick="if(!solved){chosen.splice(${item.i},1);render()}">↵</button>`
-        : `<button class="tok pl" onclick="if(!solved){chosen.splice(${item.i},1);render()}">${pool[item.x]}</button>`
-      ).join("");
-      return `<div class="code-row"><span class="ln-num">${rIdx + 1}</span>${btns}</div>`;
-    }).join("");
-    document.getElementById("pool").innerHTML = pool.map((w, i) => {
-      const lbl = (w === "\n") ? "↵ Новая строка" : w;
-      const cls = (w === "\n") ? "tok nl" : "tok";
-      return `<button class="${cls} ${chosen.includes(i)?'used':''}" onclick="pickTok(${i})">${lbl}</button>`;
-    }).join("");
+  }, 30);
+}
+function addChipToCode(word) {
+  selectedChips.push(word);
+  renderCodeZone();
+}
+
+function renderCodeZone() {
+  const cz = document.getElementById('code-zone');
+  cz.innerHTML = '';
+  if (!selectedChips.length) {
+    cz.innerHTML = '<span style="color:#666">Нажимай на слова снизу или взаимодействуй с ареной...</span>';
+    return;
+  }
+  selectedChips.forEach((w, idx) => {
+    const sp = document.createElement('span');
+    sp.className = 'chip';
+    sp.textContent = w;
+    sp.onclick = () => { selectedChips.splice(idx, 1); renderCodeZone(); };
+    cz.appendChild(sp);
+  });
+}
+
+function clearCode() { selectedChips = []; renderCodeZone(); }
+
+function loadLevel(n) {
+  curLvl = Math.max(1, Math.min(1000, n));
+  localStorage.setItem('pekap_m_lvl', curLvl);
+  window.onPhoneShake = null;
+  activeLevelObj = getLevelData(curLvl);
+  selectedChips = [];
+  const wNum = Math.floor((curLvl - 1) / 100) + 1;
+  document.getElementById('lvl-title').textContent = `УРОВЕНЬ ${curLvl} / 1000 (МИР ${wNum})`;
+  document.getElementById('task-box').innerHTML = activeLevelObj.t;
+  const arena = document.getElementById('arena');
+  arena.innerHTML = ''; arena.style.background = '#030303';
+  if (activeLevelObj.setup) activeLevelObj.setup(arena);
+  renderCodeZone();
+  const pz = document.getElementById('pool-zone');
+  pz.innerHTML = '';
+  activeLevelObj.pool.forEach(w => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = w;
+    b.onclick = () => addChipToCode(w);
+    pz.appendChild(b);
+  });
+}
+
+function runCode() {
+  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+    DeviceMotionEvent.requestPermission().catch(() => {});
+  }
+  if (activeLevelObj && activeLevelObj.check(selectedChips)) {
+    winLevel(activeLevelObj.altWin || 'Код PEKAP сработал безупречно!');
   } else {
-    const usedAll = new Set(rowsChosen.flat());
-    document.getElementById("slot").innerHTML = rowsChosen.map((r, rIdx) => {
-      const isAct = (rIdx === activeRow);
-      const btns = r.map((x, pos) => `<button class="tok pl" onclick="event.stopPropagation();if(!solved){rowsChosen[${rIdx}].splice(${pos},1);activeRow=${rIdx};render()}">${pool[x]}</button>`).join("");
-      return `<div class="code-row" style="${isAct?'background:#091522;border-radius:6px;padding:4px':''}" onclick="activeRow=${rIdx};render()"><span class="ln-num" style="${isAct?'color:#38bdf8;font-weight:bold':''}">${rIdx + 1}</span>${btns}</div>`;
-    }).join("");
-    document.getElementById("pool").innerHTML = pool.map((w, i) =>
-      `<button class="tok ${usedAll.has(i)?'used':''}" onclick="pickTok(${i})">${w}</button>`
-    ).join("");
+    const cz = document.getElementById('code-zone');
+    cz.style.borderColor = '#ff3b30';
+    setTimeout(() => cz.style.borderColor = '#fff', 350);
   }
 }
-function check(){
-  const u=(puzzle.manualNL ? chosen : rowsChosen.reduce((acc,r,idx)=>(idx>0?acc.concat(["\n"]):acc).concat(r),[])).map(i=>i==="\n"?"\n":pool[i]), sl=document.getElementById("slot"), m=document.getElementById("msg");
-  const altAns = (puzzle.ans[0]==="Ped" && puzzle.ans[1]==="TikBis") ? ["Dip", ...puzzle.ans.slice(1)] : null;
-  const okMain = (u.length===puzzle.ans.length && u.every((w,i)=>w===puzzle.ans[i]));
-  const okAlt = (altAns && u.length===altAns.length && u.every((w,i)=>w===altAns[i]));
-  if(okMain || okAlt){
-    solved=true; doneSet.add(puzzle.gid);
-    localStorage.setItem("pekap_1000_done",JSON.stringify([...doneSet]));
-    sl.className="slot ok"; m.className="msg ok"; m.textContent="✅ УРОВЕНЬ ПРОЙДЕН! Прогресс сохранён.";
-    document.getElementById("tot-stat").textContent=`Пройдено: ${doneSet.size} / 1000`;
-    document.getElementById("btn-nxt").style.display="block";
-  }else{
-    sl.className="slot err"; m.className="msg err";
-    let b=u.findIndex((w,i)=>w!==puzzle.ans[i]); if(b<0) b=u.length;
-    m.textContent=`❌ Ошибка в слове #${b+1}: получено «${u[b]||"пусто"}», ожидается «${puzzle.ans[b]||"конец"}».`;
-  }
+
+function winLevel(msg) {
+  solvedSet.add(curLvl);
+  localStorage.setItem('pekap_m_solved', JSON.stringify([...solvedSet]));
+  const m = document.getElementById('modal');
+  m.style.display = 'flex';
+  m.innerHTML = `<h2>✅ УРОВЕНЬ ${curLvl} ПРОЙДЕН!</h2><p style="max-width:340px;color:#ccc">${msg}</p><p style="font-size:13px;color:#888">Всего решено: ${solvedSet.size} / 1000</p><button class="btn" style="font-size:16px;padding:12px 24px" onclick="closeModal();loadLevel(${curLvl+1})">СЛЕДУЮЩИЙ УРОВЕНЬ ▶</button>`;
 }
-function nextLvl(){
-  if(curL<100) startLvl(curW,curL+1);
-  else if(curW<9) startLvl(curW+1,1);
-  else startLvl(0,1);
+
+function showHint() {
+  const m = document.getElementById('modal');
+  m.style.display = 'flex';
+  m.innerHTML = `<h3>💡 ПОДСКАЗКА BRAIN OUT</h3><p style="max-width:340px;line-height:1.4">${activeLevelObj.hint}</p><button class="btn" onclick="closeModal()">ПОНЯЛ</button>`;
 }
-function openAd(){
-  if (window.ADSTERRA_URL) window.open(window.ADSTERRA_URL, "_blank");
-  const m=document.getElementById("msg"); m.className="msg ok";
-  m.textContent="💡 Решение: "+puzzle.ans.filter(x=>x!=="\n").join(" ");
+
+function openWorlds() {
+  const m = document.getElementById('modal');
+  m.style.display = 'flex';
+  let html = `<h3>🗺 10 МИРОВ PEKAP (${solvedSet.size}/1000)</h3><div id="worlds-grid">`;
+  WORLDS.forEach((wn, idx) => {
+    const start = idx * 100 + 1;
+    html += `<button class="btn-dark" style="padding:12px;text-align:left" onclick="closeModal();loadLevel(${start})"><b>${wn}</b><br><small>Уровни ${start}–${start+99}</small></button>`;
+  });
+  html += `</div><button class="btn" onclick="closeModal()">ЗАКРЫТЬ</button>`;
+  m.innerHTML = html;
 }
-function chel(c,x,y,lt,cr){const h=cr?20:32,yy=y+(32-h),cx=x+7;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(cx,yy+4,4,0,6.28);c.moveTo(cx,yy+8);c.lineTo(cx,yy+h-9);c.moveTo(cx-7,yy+13);c.lineTo(cx+8,yy+13);c.moveTo(cx,yy+h-9);c.lineTo(cx-5,yy+h);c.moveTo(cx,yy+h-9);c.lineTo(cx+5,yy+h);c.stroke();
-if(lt){c.fillStyle="#222";c.fillRect(cx+7,yy+10,10,5);c.strokeRect(cx+7,yy+10,10,5);c.fillStyle="rgba(255,245,204,.28)";c.beginPath();c.moveTo(cx+17,yy+12);c.lineTo(cx+120,yy-16);c.lineTo(cx+120,yy+40);c.fill();}}
-function loop(){
-  tick+=.08;const c=document.getElementById("cv").getContext("2d"),W=360,H=175,gy=152;c.fillStyle="#000";c.fillRect(0,0,W,H);
-  c.strokeStyle="#fff";c.lineWidth=1.5;c.beginPath();c.moveTo(0,gy);c.lineTo(W,gy);c.stroke();const s=puzzle.sc;
-  if(s==="world"&&solved){c.strokeStyle="#38bdf8";c.strokeRect(8,8,W-16,H-16);c.fillStyle="#38bdf8";c.fillText("МИР СОЗДАН",130,85);}
-  if(s==="chel"&&solved)chel(c,110,gy-32,0,0);
-  if(s==="crowd"&&solved)for(let i=0;i<7;i++)chel(c,30+i*42,gy-32,0,0);
-  if(s==="jump")chel(c,95,gy-32-(solved?Math.abs(Math.sin(tick*1.5))*52:0),0,0);
-  if(s==="move")chel(c,solved?90+(Math.sin(tick)+1)*45:90,gy-32,0,solved&&Math.sin(tick*.7)<0);
-  if(s==="plat"){chel(c,60,gy-32,0,0);if(solved){c.strokeStyle="#fff";c.strokeRect(140,gy-55,90,16);}}
-  if(s==="wall"){chel(c,60,gy-32,0,0);if(solved){c.setLineDash([4,4]);c.strokeStyle="#38bdf8";c.strokeRect(160,gy-75,18,75);c.setLineDash([]);}}
-  if(s==="ghost"){c.setLineDash([4,4]);c.strokeStyle="#38bdf8";c.strokeRect(130,gy-55,85,14);c.setLineDash([]);chel(c,165,solved?gy-32:gy-115,0,0);}
-  if(s==="hp"){chel(c,70,gy-32,0,0);c.strokeStyle="#fff";c.strokeRect(120,22,110,12);c.fillStyle=solved?"#f87171":"#fff";c.fillRect(122,24,solved?58:106,8);}
-  if(s==="pick"){chel(c,75,gy-32,0,0);c.strokeStyle=solved?"#38bdf8":"#fff";c.strokeRect(150,gy-14,22,11);}
-  if(s==="hand")chel(c,85,gy-32,solved,0);
-  if(s==="dark")chel(c,85,gy-32,0,0);
-  if(s==="color"&&solved){c.fillStyle=puzzle.col;c.beginPath();c.arc(175,gy-50,20,0,6.28);c.fill();}
-  if(s==="timer"){c.fillStyle="#fff";c.fillText(solved?"57.0 сек":"60.0 сек",150,35);}
-  if(s==="shake"){const ox=solved?Math.sin(tick*9)*4:0;chel(c,110+ox,gy-32,0,0);}
-  requestAnimationFrame(loop);
-}
-startLvl(0,1);loop();</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
-</body></html>
+
+function closeModal() { document.getElementById('modal').style.display = 'none'; }
+loadLevel(curLvl);
+</script>
+</body>
+</html>
