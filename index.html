@@ -7,7 +7,11 @@
 <link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:Consolas,monospace}
-body{margin:0;background:#050505;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+html{background:#000;display:flex;justify-content:center}
+body{margin:0;background:#050505;color:#fff;display:flex;flex-direction:column;width:100%;max-width:430px;height:100dvh;overflow:hidden;border-left:1px solid #222;border-right:1px solid #222}
+.pekap-stand{background:repeating-linear-gradient(45deg,#fff 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#fff 0 2px,transparent 2px 14px),#080808!important;border:2px solid #fff!important;box-shadow:inset 0 4px 0 #080808,inset 0 -4px 0 #080808,inset 0 6px 0 #fff,inset 0 -6px 0 #fff;color:transparent!important}
+.pekap-batch{background:repeating-linear-gradient(45deg,#fff 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#fff 0 2px,transparent 2px 14px),#080808!important;border:2px solid #fff!important;box-shadow:inset 4px 0 0 #080808,inset -4px 0 0 #080808,inset 6px 0 0 #fff,inset -6px 0 0 #fff;color:transparent!important}
+.pekap-chel{border:none!important;background:transparent!important}
 header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #fff;background:#000}
 .btn{background:#fff;color:#000;border:none;padding:8px 12px;font-weight:bold;cursor:pointer;border-radius:4px}
 .btn-dark{background:#0a0a0a;color:#fff;border:1px solid #fff;padding:7px 10px;cursor:pointer;border-radius:4px}
@@ -28,7 +32,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
   <div id="lvl-title" style="font-weight:bold;font-size:15px">УРОВЕНЬ 1 / 1000</div>
   <div style="display:flex;gap:6px">
     <button class="btn-dark" onclick="openWorlds()">🗺 МИРЫ</button>
-    <button class="btn-dark" onclick="showHint()">💡</button>
+    <button class="btn-dark" onclick="watchAdFor('hint')">💡</button>
+    <button class="btn-dark" onclick="watchAdFor('skip')">⏭</button>
     <button class="btn-dark" onclick="loadLevel(curLvl)">↺</button>
   </div>
 </header>
@@ -39,6 +44,9 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 <div style="display:flex;gap:8px;padding:10px 12px;background:#000;border-top:1px solid #333">
   <button class="btn" style="flex:1;font-size:15px" onclick="runCode()">▶ ЗАПУСТИТЬ</button>
   <button class="btn-dark" onclick="clearCode()">ОЧИСТИТЬ</button>
+</div>
+<div id="pekap-ad-banner" style="height:50px;background:#0a0a0a;border-top:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;letter-spacing:0.5px">
+  [РЕКЛАМНЫЙ БАННЕР PEKAP • СЛОТ 320×50]
 </div>
 <div id="modal"></div>
 <script>
@@ -249,15 +257,29 @@ function getLevelData(n) {
   return buildProceduralLevel(n);
 }
 
+const CHEL_SVG = `<svg viewBox="0 0 60 90" width="100%" height="100%"><path d="M18 16 L22 6 L30 14 L38 5 L42 16" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="30" cy="28" r="12" fill="#080808" stroke="#fff" stroke-width="2.5"/><circle cx="26" cy="26" r="1.8" fill="#fff"/><circle cx="34" cy="26" r="1.8" fill="#fff"/><path d="M25 33 Q30 37 35 32" fill="none" stroke="#fff" stroke-width="2"/><line x1="30" y1="40" x2="30" y2="66" stroke="#fff" stroke-width="2.8"/><line x1="16" y1="50" x2="44" y2="50" stroke="#fff" stroke-width="2.8"/><line x1="30" y1="66" x2="20" y2="86" stroke="#fff" stroke-width="2.8"/><line x1="30" y1="66" x2="40" y2="86" stroke="#fff" stroke-width="2.8"/></svg>`;
+
 function addObj(arena, id, x, y, w, h, text, draggable=false) {
   const el = document.createElement('div');
   el.className = 'obj';
-  el.style.left = x + 'px'; el.style.top = y + 'px';
-  el.style.width = w + 'px'; el.style.height = h + 'px';
-  el.innerHTML = text;
+  const tl = String(text).toLowerCase();
+  if (tl.includes('пекстанд') || tl.includes('мост')) {
+    el.classList.add('pekap-stand');
+  } else if (tl.includes('стена')) {
+    el.classList.add('pekap-batch');
+  } else if (tl === 'chel') {
+    el.classList.add('pekap-chel');
+    el.innerHTML = CHEL_SVG;
+  } else {
+    el.innerHTML = text;
+  }
+  el.style.left = Math.round((x / 360) * 100) + '%';
+  el.style.top = y + 'px';
+  el.style.width = Math.round((w / 360) * 100) + '%';
+  el.style.height = h + 'px';
   if (draggable) {
     let sx=0, sy=0, ox=x, oy=y;
-    el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; ox = parseFloat(el.style.left); oy = parseFloat(el.style.top); el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = parseFloat(el.style.top); el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => { if (!el.hasPointerCapture(e.pointerId)) return; el.style.left = (ox + e.clientX - sx) + 'px'; el.style.top = (oy + e.clientY - sy) + 'px'; });
     el.addEventListener('pointerup', e => { if (el.hasPointerCapture(e.pointerId)) { el.releasePointerCapture(e.pointerId); if (el.onDragEnd) el.onDragEnd(parseFloat(el.style.left), parseFloat(el.style.top)); } });
   }
@@ -352,6 +374,38 @@ function winLevel(msg) {
   const m = document.getElementById('modal');
   m.style.display = 'flex';
   m.innerHTML = `<h2>✅ УРОВЕНЬ ${curLvl} ПРОЙДЕН!</h2><p style="max-width:340px;color:#ccc">${msg}</p><p style="font-size:13px;color:#888">Всего решено: ${solvedSet.size} / 1000</p><button class="btn" style="font-size:16px;padding:12px 24px" onclick="closeModal();loadLevel(${curLvl+1})">СЛЕДУЮЩИЙ УРОВЕНЬ ▶</button>`;
+}
+
+function watchAdFor(rewardType) {
+  const m = document.getElementById('modal');
+  m.style.display = 'flex';
+  let sec = 5;
+  const renderAd = () => {
+    m.innerHTML = `<div style="border:2px solid #fff;padding:18px;max-width:340px;width:100%;background:#080808">
+      <div style="font-size:12px;color:#888;margin-bottom:8px">РЕКЛАМА ЗА ВОЗНАГРАЖДЕНИЕ</div>
+      <div style="height:140px;border:1px dashed #555;display:flex;align-items:center;justify-content:center;margin-bottom:12px;color:#aaa">
+        [СЛОТ REWARDED AD / ЯНДЕКС РСЯ / ADMOB]
+      </div>
+      <div id="ad-timer-txt" style="font-weight:bold;margin-bottom:10px">${sec > 0 ? 'Награда через ' + sec + ' сек...' : 'Награда готова!'}</div>
+      ${sec <= 0 ? `<button class="btn" style="width:100%" onclick="finishAdReward('${rewardType}')">ПОЛУЧИТЬ НАГРАДУ ▶</button>` : ''}
+    </div>`;
+  };
+  renderAd();
+  const iv = setInterval(() => {
+    sec--;
+    if (sec <= 0) clearInterval(iv);
+    if (document.getElementById('modal').style.display === 'flex') renderAd();
+    else clearInterval(iv);
+  }, 1000);
+}
+
+function finishAdReward(rewardType) {
+  if (rewardType === 'hint') {
+    showHint();
+  } else if (rewardType === 'skip') {
+    closeModal();
+    winLevel('Уровень пропущен за просмотр рекламы!');
+  }
 }
 
 function showHint() {
