@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -500,9 +500,10 @@ let bgmStarted = false;
 
 function toggleBgm() {
   bgmMuted = !bgmMuted;
-  document.getElementById('btn-bgm').textContent = bgmMuted ? '🔇' : '🔊';
+  const b = document.getElementById('btn-bgm');
+  if (b) b.textContent = bgmMuted ? '🔇' : '🔊';
   if (bgmMuted) { bgm.pause(); }
-  else { bgm.play().catch(()=>{}); }
+  else { bgmStarted = true; bgm.volume = 0.55; bgm.play().catch(()=>{}); }
 }
 
 function ensureBgmStart() {
@@ -541,3 +542,4 @@ loop();
 </script>
 </body>
 </html>
+
