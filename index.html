@@ -35,6 +35,7 @@
   <div style="display:flex;gap:6px;">
     <button class="btn-icon" onclick="openWorlds()">🗺 МИРЫ</button>
     <button class="btn-icon" onclick="showHint()">💡</button>
+    <button class="btn-icon" id="btn-bgm" onclick="toggleBgm()">🔊</button>
     <button class="btn-icon" onclick="loadLevel(curLvl)">↺</button>
   </div>
 </div>
@@ -467,6 +468,46 @@ window.addEventListener('keyup', (e) => {
   if (k === 'd' || e.key === 'ArrowRight') heldBtns['d'] = false;
   if (k === 'a' || e.key === 'ArrowLeft') heldBtns['a'] = false;
 });
+
+const bgm = new Audio('bgm.mp3');
+bgm.volume = 0.0;
+let bgmMuted = false;
+let bgmStarted = false;
+
+function toggleBgm() {
+  bgmMuted = !bgmMuted;
+  document.getElementById('btn-bgm').textContent = bgmMuted ? '🔇' : '🔊';
+  if (bgmMuted) { bgm.pause(); }
+  else { bgm.play().catch(()=>{}); }
+}
+
+function ensureBgmStart() {
+  if (!bgmStarted && !bgmMuted) {
+    bgmStarted = true;
+    bgm.play().catch(()=>{ bgmStarted = false; });
+  }
+}
+window.addEventListener('pointerdown', ensureBgmStart);
+window.addEventListener('keydown', ensureBgmStart);
+
+setInterval(() => {
+  if (bgmMuted || bgm.paused || !bgm.duration || isNaN(bgm.duration)) return;
+  const maxVol = 0.55;
+  const fadeSec = 4.0;
+  const rem = bgm.duration - bgm.currentTime;
+  if (rem <= 0.15) {
+    bgm.volume = 0.0;
+    bgm.currentTime = 0.0;
+    bgm.play().catch(()=>{});
+  } else if (rem < fadeSec) {
+    bgm.volume = Math.max(0.0, maxVol * (rem / fadeSec));
+  } else if (bgm.currentTime < fadeSec) {
+    bgm.volume = Math.min(maxVol, maxVol * (bgm.currentTime / fadeSec));
+  } else {
+    bgm.volume = maxVol;
+  }
+}, 80);
+
 loadLevel(curLvl);
 loop();
 </script>
