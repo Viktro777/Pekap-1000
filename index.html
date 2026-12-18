@@ -28,6 +28,12 @@
   .lvl-btn.done { background: #166534; border-color: #4ade80; }
   .ad-slot { height: 36px; background: #090d16; color: #475569; display: flex; align-items: center; justify-content: center; font-size: 11px; border-top: 1px solid #1e293b; }
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="512x512" href="icon.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PEKAP 100">
 </head>
 <body>
 <div class="top-bar">
@@ -105,7 +111,7 @@ function loadLevel(idx) {
   document.getElementById('task-desc').textContent = L.task;
   document.getElementById('code-ed').value = L.starter;
   document.getElementById('win-overlay').style.display = 'none';
-  runPekap(true);
+  renderStaticPreview();
 }
 
 let heldBtns = {};
@@ -285,6 +291,20 @@ function execLine(raw) {
       anims.push({ ob: b, x0: b.x, y0: b.y, x1: 310, y1: 280, dur: 45, f: 0 });
     }
   }
+}
+
+function renderStaticPreview() {
+  previewMode = true;
+  resetSim();
+  const lines = document.getElementById('code-ed').value.split('\n');
+  lines.forEach(raw => {
+    const line = raw.replace(/\/\/.*$/, '').trim();
+    if (!line) return;
+    if (/^(?:Ped\s+(?:Chel|bis|pekstand|pekbatch|print|TikBis|Kojacha)|Vamz\s+|Bomkl\s+|Grow\/|\S+\s+krowa)/i.test(line)) {
+      execLine(line);
+    }
+  });
+  prints = [];
 }
 
 function runPekap(isPreview = false) {

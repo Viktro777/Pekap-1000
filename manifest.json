@@ -1,16 +1,16 @@
-﻿{
+{
   "name": "PEKAP: 100 Уровней",
-  "short_name": "PEKAP 1000",
-  "start_url": "index.html",
+  "short_name": "PEKAP 100",
+  "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "background_color": "#020617",
+  "theme_color": "#020617",
   "icons": [
     {
       "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
