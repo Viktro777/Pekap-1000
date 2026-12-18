@@ -95,6 +95,7 @@ let trailPts = [];
 let bomkl = 4;
 let levelWon = false;
 
+let previewMode = true;
 function loadLevel(idx) {
   curLvl = Math.max(0, Math.min(LEVELS.length - 1, idx));
   localStorage.setItem('pekap_m_lvl', curLvl);
@@ -104,7 +105,7 @@ function loadLevel(idx) {
   document.getElementById('task-desc').textContent = L.task;
   document.getElementById('code-ed').value = L.starter;
   document.getElementById('win-overlay').style.display = 'none';
-  resetSim();
+  runPekap(true);
 }
 
 let heldBtns = {};
@@ -286,7 +287,8 @@ function execLine(raw) {
   }
 }
 
-function runPekap() {
+function runPekap(isPreview = false) {
+  previewMode = Boolean(isPreview);
   resetSim();
   const lines = document.getElementById('code-ed').value.split('\n');
   let delay = 0;
@@ -306,7 +308,7 @@ function runPekap() {
 }
 
 function winNow() {
-  if (levelWon) return;
+  if (previewMode || levelWon) return;
   levelWon = true;
   if (!solved.includes(curLvl)) {
     solved.push(curLvl);
@@ -470,7 +472,9 @@ window.addEventListener('keyup', (e) => {
 });
 
 const bgm = new Audio('bgm.mp3');
-bgm.volume = 0.0;
+bgm.preload = 'auto';
+bgm.setAttribute('playsinline', '');
+bgm.volume = 0.25;
 let bgmMuted = false;
 let bgmStarted = false;
 
@@ -487,8 +491,12 @@ function ensureBgmStart() {
     bgm.play().catch(()=>{ bgmStarted = false; });
   }
 }
+window.addEventListener('load', ensureBgmStart);
+window.addEventListener('touchstart', ensureBgmStart, { passive: true });
 window.addEventListener('pointerdown', ensureBgmStart);
+window.addEventListener('click', ensureBgmStart);
 window.addEventListener('keydown', ensureBgmStart);
+setTimeout(ensureBgmStart, 200);
 
 setInterval(() => {
   if (bgmMuted || bgm.paused || !bgm.duration || isNaN(bgm.duration)) return;
