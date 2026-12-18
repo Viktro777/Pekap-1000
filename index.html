@@ -2,437 +2,473 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>PEKAP: 1000 Уровней (Brain Out Edition)</title>
-<link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PEKAP: 100 Уровней • 10 Миров</title>
 <style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:Consolas,monospace}
-html{background:#000;display:flex;justify-content:center}
-body{margin:0;background:#050505;color:#fff;display:flex;flex-direction:column;width:100%;max-width:430px;height:100dvh;overflow:hidden;border-left:1px solid #222;border-right:1px solid #222}
-.pekap-stand{background:repeating-linear-gradient(45deg,#fff 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#fff 0 2px,transparent 2px 14px),#080808!important;border:2px solid #fff!important;box-shadow:inset 0 4px 0 #080808,inset 0 -4px 0 #080808,inset 0 6px 0 #fff,inset 0 -6px 0 #fff;color:transparent!important}
-.pekap-batch{background:repeating-linear-gradient(45deg,#fff 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#fff 0 2px,transparent 2px 14px),#080808!important;border:2px solid #fff!important;box-shadow:inset 4px 0 0 #080808,inset -4px 0 0 #080808,inset 6px 0 0 #fff,inset -6px 0 0 #fff;color:transparent!important}
-.pekap-chel{border:none!important;background:transparent!important}
-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #fff;background:#000}
-.btn{background:#fff;color:#000;border:none;padding:8px 12px;font-weight:bold;cursor:pointer;border-radius:4px}
-.btn-dark{background:#0a0a0a;color:#fff;border:1px solid #fff;padding:7px 10px;cursor:pointer;border-radius:4px}
-#arena{position:relative;flex:1;background:#030303;border-bottom:1px solid #fff;overflow:hidden;touch-action:none}
-#task-box{padding:10px 14px;background:#080808;border-bottom:1px solid #333;font-size:15px;line-height:1.35}
-.drag-word{display:inline-block;border:1px dashed #38bdf8;color:#38bdf8;padding:1px 6px;border-radius:4px;cursor:pointer}
-#code-zone{min-height:54px;padding:8px 12px;background:#000;border-bottom:1px solid #fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#pool-zone{padding:10px 12px;background:#070707;display:flex;flex-wrap:wrap;gap:8px;max-height:145px;overflow-y:auto}
-.chip{background:#111;color:#fff;border:1px solid #fff;padding:7px 11px;border-radius:4px;font-size:14px;cursor:pointer}
-.obj{position:absolute;border:2px solid #fff;background:#0a0a0a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;border-radius:6px;touch-action:none}
-#scratch-canvas{position:absolute;inset:0;z-index:20;pointer-events:auto}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:50;text-align:center}
-#worlds-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:420px;max-height:65vh;overflow-y:auto;margin:12px 0}
+  * { box-sizing: border-box; font-family: 'Consolas', monospace; user-select: none; }
+  body { margin: 0; background: #030508; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #0b1120; border-bottom: 1px solid #1e293b; }
+  .badge { background: #1e293b; color: #38bdf8; padding: 4px 10px; border-radius: 8px; font-weight: bold; font-size: 13px; }
+  .btn-icon { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 6px 10px; font-size: 14px; cursor: pointer; }
+  .task-box { padding: 8px 12px; background: #0f172a; border-bottom: 1px solid #1e293b; font-size: 13px; line-height: 1.35; }
+  .task-title { color: #38bdf8; font-weight: bold; font-size: 14px; margin-bottom: 3px; }
+  #canvas-wrap { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; background: #000; min-height: 220px; }
+  canvas { background: #05070c; border: 1px solid #1e293b; max-width: 100%; max-height: 100%; }
+  #win-overlay { display: none; position: absolute; inset: 0; background: rgba(3, 7, 18, 0.88); flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; z-index: 20; }
+  #win-overlay h2 { color: #4ade80; font-size: 24px; margin: 0 0 10px; }
+  .editor-box { background: #080c14; padding: 8px; border-top: 1px solid #1e293b; display: flex; flex-direction: column; gap: 6px; }
+  textarea { width: 100%; height: 96px; background: #020408; color: #38bdf8; border: 1px solid #334155; border-radius: 8px; padding: 8px; font-size: 13px; resize: none; user-select: text; }
+  .act-row { display: flex; gap: 8px; }
+  .btn-run { flex: 2; background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
+  .btn-clr { flex: 1; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-weight: bold; cursor: pointer; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 50; padding: 16px; overflow-y: auto; }
+  .world-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .lvl-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+  .lvl-btn { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 8px 0; font-weight: bold; cursor: pointer; }
+  .lvl-btn.done { background: #166534; border-color: #4ade80; }
+  .ad-slot { height: 36px; background: #090d16; color: #475569; display: flex; align-items: center; justify-content: center; font-size: 11px; border-top: 1px solid #1e293b; }
 </style>
 </head>
 <body>
-<header>
-  <div id="lvl-title" style="font-weight:bold;font-size:15px">УРОВЕНЬ 1 / 1000</div>
-  <div style="display:flex;gap:6px">
-    <button class="btn-dark" onclick="openWorlds()">🗺 МИРЫ</button>
-    <button class="btn-dark" onclick="watchAdFor('hint')">💡</button>
-    <button class="btn-dark" onclick="watchAdFor('skip')">⏭</button>
-    <button class="btn-dark" onclick="loadLevel(curLvl)">↺</button>
+<div class="top-bar">
+  <span class="badge" id="lvl-badge">УРОВЕНЬ 1 / 100</span>
+  <div style="display:flex;gap:6px;">
+    <button class="btn-icon" onclick="openWorlds()">🗺 МИРЫ</button>
+    <button class="btn-icon" onclick="showHint()">💡</button>
+    <button class="btn-icon" onclick="loadLevel(curLvl)">↺</button>
   </div>
-</header>
-<div id="task-box">Загрузка...</div>
-<div id="arena"></div>
-<div id="code-zone"></div>
-<div id="pool-zone"></div>
-<div style="display:flex;gap:8px;padding:10px 12px;background:#000;border-top:1px solid #333">
-  <button class="btn" style="flex:1;font-size:15px" onclick="runCode()">▶ ЗАПУСТИТЬ</button>
-  <button class="btn-dark" onclick="clearCode()">ОЧИСТИТЬ</button>
 </div>
-<div id="pekap-ad-banner" style="height:50px;background:#0a0a0a;border-top:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;letter-spacing:0.5px">
-  [РЕКЛАМНЫЙ БАННЕР PEKAP • СЛОТ 320×50]
+<div class="task-box">
+  <div class="task-title" id="task-title">1. Первый шаг Чела</div>
+  <div id="task-desc">Загрузка...</div>
 </div>
-<div id="modal"></div>
+<div id="canvas-wrap">
+  <canvas id="game" width="360" height="420"></canvas>
+  <div id="touch-pad" style="display:none;position:absolute;bottom:10px;left:10px;right:10px;justify-content:space-between;pointer-events:none;">
+    <div style="display:flex;gap:8px;pointer-events:auto;">
+      <button id="btn-left" style="width:52px;height:46px;background:rgba(30,41,59,0.85);color:#38bdf8;border:1px solid #38bdf8;border-radius:10px;font-weight:bold;font-size:18px;">◄ A</button>
+      <button id="btn-right" style="width:52px;height:46px;background:rgba(30,41,59,0.85);color:#38bdf8;border:1px solid #38bdf8;border-radius:10px;font-weight:bold;font-size:18px;">D ►</button>
+    </div>
+    <div style="display:flex;gap:8px;pointer-events:auto;">
+      <button id="btn-jump" style="width:58px;height:46px;background:rgba(30,41,59,0.85);color:#4ade80;border:1px solid #4ade80;border-radius:10px;font-weight:bold;font-size:14px;">▲</button>
+      <button id="btn-hit" style="width:58px;height:46px;background:rgba(30,41,59,0.85);color:#f97316;border:1px solid #f97316;border-radius:10px;font-weight:bold;font-size:14px;">F</button>
+    </div>
+  </div>
+  <div id="win-overlay">
+    <h2>УРОВЕНЬ ПРОЙДЕН!</h2>
+    <p id="win-msg" style="color:#cbd5e1;margin-bottom:16px;">Код PEKAP исполнен безупречно!</p>
+    <button class="btn-run" style="width:220px;" onclick="nextLevel()">СЛЕДУЮЩИЙ УРОВЕНЬ ➔</button>
+  </div>
+</div>
+<div class="editor-box">
+  <textarea id="code-ed" spellcheck="false"></textarea>
+  <div class="act-row">
+    <button class="btn-run" onclick="runPekap()">▶ ЗАПУСТИТЬ</button>
+    <button class="btn-clr" onclick="loadLevel(curLvl)">СБРОС</button>
+  </div>
+</div>
+<div class="ad-slot">PEKAP MOBILE ENGINE • 10 МИРОВ • 100 УРОВНЕЙ</div>
+
+<div class="modal" id="worlds-modal">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <b style="font-size:16px;color:#38bdf8;">10 МИРОВ PEKAP (100 УРОВНЕЙ)</b>
+    <button class="btn-icon" onclick="document.getElementById('worlds-modal').style.display='none'">✕</button>
+  </div>
+  <div id="worlds-list"></div>
+</div>
+
 <script>
-const WORLDS = [
-  "1. Обманки Brain Out", "2. Слои Paslop {N}", "3. Тряска и Гравитация",
-  "4. Ветвление varysh", "5. Морфинг Hamal", "6. Тьма и Фонарик Pkoaf",
-  "7. Хоккей и Рикошеты", "8. Инверсия Мира", "9. Магнитные Ловушки", "10. Бездна Демиурга"
-];
+const WORLDS = [["Мир 1: Пробуждение Ядра", "#38bdf8"], ["Мир 2: Гравитация и Отскок", "#4ade80"], ["Мир 3: Логика и Реакции", "#f472b6"], ["Мир 4: Хроно-магия Hamal", "#c084fc"], ["Мир 5: Тени, Слои и Шлейфы", "#fb923c"], ["Мир 6: Комнаты и Интерфейс", "#2dd4bf"], ["Мир 7: Иллюзии с подвохом", "#facc15"], ["Мир 8: Арена ТенБис", "#f87171"], ["Мир 9: Мастерство Синтаксиса", "#60a5fa"], ["Мир 10: Цитадель Демиурга", "#e879f9"]];
+const LEVELS = [{"w": 0, "title": "1. Первый шаг Чела", "task": "Проведи Chel к финишному шару bis/1. Нажми ЗАПУСТИТЬ и используй кнопки или допиши шаг вправо (perdia).", "hint": "Допиши: Chel perdia 160", "starter": "Pedmir 360 460\nPed Chel [50 60]\nPed bis/1 [230 60] sPektr #4ade80", "goal": "reach_bis"}, {"w": 0, "title": "2. Призрачная стена", "task": "Красная стена pekbatch/1 мешает пройти! Сделай её проходимой, заменив zogl на nezogl.", "hint": "Замени zogl на nezogl в строке pekbatch/1", "starter": "Pedmir 360 460\nPed Chel [40 60]\nPed pekbatch/1 [160 40] ip 24 an 140 zogl sPektr #ef4444\nPed bis/1 [270 60] sPektr #4ade80\nChel perdia 220", "goal": "reach_bis"}, {"w": 0, "title": "3. Стирание преграды", "task": "Здесь нет nezogl, но есть глагол удаления! Удали стену pekbatch/1 перед стартом движения.", "hint": "Добавь строку: Pid pekbatch/1", "starter": "Pedmir 360 460\nPed Chel [40 60]\nPed pekbatch/1 [150 40] ip 24 an 140 zogl sPektr #ef4444\nPed bis/1 [270 60] sPektr #4ade80\n// Удали стену ниже:\n\nChel perdia 220", "goal": "reach_bis"}, {"w": 0, "title": "4. Палитра sPektr", "task": "Покрась шар bis/1 в золотой цвет (#facc15), чтобы активировать портал!", "hint": "Допиши: Vamz bis/1 sPektr #facc15", "starter": "Pedmir 360 460\nPed Chel [60 60]\nPed bis/1 [240 60] sPektr #ffffff\n// Покрась bis/1 в #facc15:\n\nChel perdia 170", "goal": "color_gold"}, {"w": 0, "title": "5. Удар в прыжке", "task": "Шар висит высоко! Подпрыгни (pekjump) и ударь по нему (Drak).", "hint": "Напиши: Chel pekjump 1.8 dipaut (0.4) Chel Drak", "starter": "Pedmir 360 460\nPed Chel [140 60]\nPed bis/1 [180 175] sPektr #38bdf8\n", "goal": "hit_bis"}, {"w": 0, "title": "6. Тень krowa", "task": "Настоящий объект не висит в пустоте! Включи тень под шаром bis/1 с помощью команды krowa.", "hint": "Допиши: bis/1 krowa [0 -30]", "starter": "Pedmir 360 460\nPed Chel [50 60]\nPed bis/1 [220 110] ip 24 an 24 sPektr #ffffff\n// Включи тень krowa для bis/1:\n", "goal": "has_krowa"}, {"w": 0, "title": "7. Огненный след RChed", "task": "Запусти шар через весь экран со шлейфом RChed!", "hint": "Допиши: Dip bis/1 RChed 16 (Speklo 70% sPektr #f97316)", "starter": "Pedmir 360 460\nPed bis/1 [40 240] ip 22 an 22 sPektr #ffffff\nDip Hamal (bis/1 [300 240] (1.2))\n// Включи шлейф RChed:\n", "goal": "has_rched"}, {"w": 0, "title": "8. Подвох: Где выход?", "task": "Подвох! Шар bis/1 спрятан за большой чёрной платформой pekstand/1. Удали платформу или сделай её прозрачной (Speklo 0%)!", "hint": "Напиши: Pid pekstand/1 или Dip pekstand/1 Speklo 0%", "starter": "Pedmir 360 460\nPed bis/1 [240 80] sPektr #4ade80\nPed pekstand/1 [190 40] ip 120 an 120 zogl sPektr #1e293b Paslop {50}\nPed Chel [50 60]\nChel perdia 180", "goal": "reach_bis"}, {"w": 0, "title": "9. Скорость света Bomkl", "task": "Увеличь скорость передвижения Bomkl до 12, чтобы успеть добежать до финиша за 1 секунду!", "hint": "Добавь: Bomkl 12", "starter": "Pedmir 360 460\nBomkl 2\nPed Chel [30 60]\nPed bis/1 [300 60] sPektr #4ade80\nChel perdia 260", "goal": "fast_reach"}, {"w": 0, "title": "10. Босс Мира 1: Код Демиурга", "task": "Собери комбо: создай Chel в [40 60], шар bis/1 в [250 60] с тенью krowa и шлейфом RChed, и дойди до него!", "hint": "Используй Ped Chel, Ped bis/1, krowa, RChed и Chel perdia 200", "starter": "Pedmir 360 460\n// Твой код ниже:\n", "goal": "boss1"}, {"w": 1, "title": "11. Прыжок через пропасть", "task": "[Мир 2: Гравитация и Отскок] Перепрыгни препятствие pekstand/1 с помощью pekjump и коснись bis/1.", "hint": "Chel pekjump 1.6 dipaut (0.4) Chel perdia 220", "starter": "Pedmir 360 460\nPed Chel [40 60]\nPed pekstand/1 [130 60] ip 50 an 45 zogl sPektr #ef4444\nPed bis/1 [270 60] sPektr #4ade80\n// Допиши прыжок и шаг:\n", "goal": "reach_bis"}, {"w": 1, "title": "12. Упругий батут jbou", "task": "[Мир 2: Гравитация и Отскок] Задай платформе pekstand/1 упругость jbou 1.5, чтобы шар bis/1 подпрыгнул до верхней цели!", "hint": "Dip bis/1 RChed 14 (sPektr #38bdf8)", "starter": "Pedmir 360 460\nPed pekstand/1 [120 70] ip 120 an 18 zogl sPektr #38bdf8\nPed bis/1 [170 220] jbou 1.2\n// Усиль отскок или ударь по мячу:\n", "goal": "has_rched"}, {"w": 1, "title": "13. Условие pska ... top top", "task": "[Мир 2: Гравитация и Отскок] Напиши правило pska: когда Chel коснётся bis/1 (-Chel ~> bis/1-), выведи на экран \"ПОБЕДА!\" через Ped print.", "hint": "pska -Chel ~> bis/1- top top Ped print \"ПОБЕДА!\" [120 340] Dipant 2", "starter": "Pedmir 360 460\nPed Chel [50 60]\nPed bis/1 [210 60] sPektr #facc15\n// Напиши pska условие:\n\nChel perdia 150", "goal": "print_win"}, {"w": 1, "title": "14. Хроно-таймер TikBis", "task": "[Мир 2: Гравитация и Отскок] Запусти обратный отсчёт Ped TikBis 3- в [160 360] и через Seksha (1.5) выведи \"TenBis!\".", "hint": "Ped TikBis 3- [160 360] Dipant 2\nSeksha (1.5) Ped print \"TenBis!\" [120 300] Dipant 2", "starter": "Pedmir 360 460\n// Запусти TikBis и надпись:\n", "goal": "print_win"}, {"w": 1, "title": "15. Плавный полёт Hamal", "task": "[Мир 2: Гравитация и Отскок] Перемести шар bis/1 плавно в [280 320] за 1.2 секунды через Dip Hamal и включи ему шлейф RChed.", "hint": "Dip Hamal (bis/1 [280 320] (1.2)) RChed 16 (Speklo 80% sPektr #f97316)", "starter": "Pedmir 360 460\nPed bis/1 [50 80] ip 24 an 24 sPektr #f97316\n// Напиши Dip Hamal и RChed:\n", "goal": "has_rched"}, {"w": 1, "title": "16. Кнопка Kojacha", "task": "[Мир 2: Гравитация и Отскок] Создай кнопку Ped Kojacha \"СТАРТ\" [110 220] и привяжи к ней выход надписи \"ГОТОВО!\".", "hint": "pska -Kojacha \"СТАРТ\"- top top Ped print \"ГОТОВО!\" [120 330] Dipant 2", "starter": "Pedmir 360 460\nPed Kojacha \"СТАРТ\" [110 220] ip 140 an 46 sPektr #2563eb #ffffff\n// Добавь pska для кнопки:\n", "goal": "print_win"}, {"w": 1, "title": "17. Загадка с подвохом: Не верь глазам", "task": "[Мир 2: Гравитация и Отскок] Надпись говорит «Стена твёрдая», но ты можешь поменять её прозрачность Speklo 20% и пройти сквозь неё!", "hint": "Pid pekbatch/1\nChel perdia 230", "starter": "Pedmir 360 460\nPed print \"СТЕНА ТВЁРДАЯ!\" [90 360] Dipant 1.5\nPed pekbatch/1 [170 40] ip 26 an 150 zogl sPektr #ef4444\nPed Chel [40 60]\nPed bis/1 [280 60] sPektr #4ade80\n", "goal": "reach_bis"}, {"w": 1, "title": "18. Смэш ТенБис в прыжке", "task": "[Мир 2: Гравитация и Отскок] Подпрыгни (pekjump) и нанеси огненный удар (Drak) по bis/1, включив оранжевый след RChed #f97316!", "hint": "Dip bis/1 RChed 18 (sPektr #f97316)\nChel pekjump 1.5 dipaut (0.35) Chel Drak", "starter": "Pedmir 360 460\nPed Chel [110 60]\nPed bis/1 [155 150] ip 20 an 20 sPektr #ffffff\n", "goal": "has_rched"}, {"w": 1, "title": "19. Счётчик очков Grow/1", "task": "[Мир 2: Гравитация и Отскок] Прибавь +1 к счётчику Grow/1 и выведи счёт на экран через Ped print \"СЧЁТ: {Grow/1}\".", "hint": "Grow/1 = Grow/1 + 1\nPed print \"СЧЁТ: {Grow/1}\" [120 320] Dipant 2", "starter": "Pedmir 360 460\nGrow/1 = 0\n// Увеличь Grow/1 и выведи на экран:\n", "goal": "print_win"}, {"w": 1, "title": "20. Смена комнаты Psianuna", "task": "[Мир 2: Гравитация и Отскок] Создай комнату Psianuna (Финал) с надписью \"ПОБЕДА!\" и перейди в неё через Dip Psianuna (Финал).", "hint": "Psianuna (Финал)\nPed print \"ПОБЕДА!\" [120 300] Dipant 2.4\nDip Psianuna (Финал)", "starter": "Pedmir 360 460\n// Опиши комнату и переход:\n", "goal": "print_win"}, {"w": 2, "title": "21. Прыжок через пропасть", "task": "[Мир 3: Логика и Реакции] Перепрыгни препятствие pekstand/1 с помощью pekjump и коснись bis/1.", "hint": "Chel pekjump 1.6 dipaut (0.4) Chel perdia 220", "starter": "Pedmir 360 460\nPed Chel [40 60]\nPed pekstand/1 [130 60] ip 50 an 45 zogl sPektr #ef4444\nPed bis/1 [270 60] sPektr #4ade80\n// Допиши прыжок и шаг:\n", "goal": "reach_bis"}, {"w": 2, "title": "22. Упругий батут jbou", "task": "[Мир 3: Логика и Реакции] Задай платформе pekstand/1 упругость jbou 1.5, чтобы шар bis/1 подпрыгнул до верхней цели!", "hint": "Dip bis/1 RChed 14 (sPektr #38bdf8)", "starter": "Pedmir 360 460\nPed pekstand/1 [120 70] ip 120 an 18 zogl sPektr #38bdf8\nPed bis/1 [170 220] jbou 1.2\n// Усиль отскок или ударь по мячу:\n", "goal": "has_rched"}, {"w": 2, "title": "23. Условие pska ... top top", "task": "[Мир 3: Логика и Реакции] Напиши правило pska: когда Chel коснётся bis/1 (-Chel ~> bis/1-), выведи на экран \"ПОБЕДА!\" через Ped print.", "hint": "pska -Chel ~> bis/1- top top Ped print \"ПОБЕДА!\" [120 340] Dipant 2", "starter": "Pedmir 360 460\nPed Chel [50 60]\nPed bis/1 [210 60] sPektr #facc15\n// Напиши pska условие:\n\nChel perdia 150", "goal": "print_win"}, {"w": 2, "title": "24. Хроно-таймер TikBis", "task": "[Мир 3: Логика и Реакции] Запусти обратный отсчёт Ped TikBis 3- в [160 360] и через Seksha (1.5) выведи \"TenBis!\".", "hint": "Ped TikBis 3- [160 360] Dipant 2\nSeksha (1.5) Ped print \"TenBis!\" [120 300] Dipant 2", "starter": "Pedmir 360 460\n// Запусти TikBis и надпись:\n", "goal": "print_win"}, {"w": 2, "title": "25. Плавный полёт Hamal", "task": "[Мир 3: Логика и Реакции] Перемести шар bis/1 плавно в [280 320] за 1.2 секунды через Dip Hamal и включи ему шлейф RChed.", "hint": "Dip Hamal (bis/1 [280 320] (1.2)) RChed 16 (Speklo 80% sPektr #f97316)", "starter": "Pedmir 360 460\nPed bis/1 [50 80] ip 24 an 24 sPektr #f97316\n// Напиши Dip Hamal и RChed:\n", "goal": "has_rched"}, {"w": 2, "title": "26. Кнопка Kojacha", "task": "[Мир 3: Логика и Реакции] Создай кнопку Ped Kojacha \"СТАРТ\" [110 220] и привяжи к ней выход надписи \"ГОТОВО!\".", "hint": "pska -Kojacha \"СТАРТ\"- top top Ped print \"ГОТОВО!\" [120 330] Dipant 2", "starter": "Pedmir 360 460\nPed Kojacha \"СТАРТ\" [110 220] ip 140 an 46 sPektr #2563eb #ffffff\n// Добавь pska для кнопки:\n", "goal": "print_win"}, {"w": 2, "title": "27. Загадка с подвохом: Не верь глазам", "task": "[Мир 3: Логика и Реакции] Надпись говорит «Стена твёрдая», но ты можешь поменять её прозрачность Speklo 20% и пройти сквозь неё!", "hint": "Pid pekbatch/1\nChel perdia 230", "starter": "Pedmir 360 460\nPed print \"СТЕНА ТВЁРДАЯ!\" [90 360] Dipant 1.5\nPed pekbatch/1 [170 40] ip 26 an 150 zogl sPektr #ef4444\nPed Chel [40 60]\nPed bis/1 [280 60] sPektr #4ade80\n", "goal": "reach_bis"}, {"w": 2, "title": "28. Смэш ТенБис в прыжке", "task": "[Мир 3: Логика и Реакции] Подпрыгни (pekjump) и нанеси огненный удар (Drak) по bis/1, включив оранжевый след RChed #f97316!", "hint": "Dip bis/1 RChed 18 (sPektr #f97316)\nChel pekjump 1.5 dipaut (0.35) Chel Drak", "starter": "Pedmir 360 460\nPed Chel [110 60]\nPed bis/1 [155 150] ip 20 an 20 sPektr #ffffff\n", "goal": "has_rched"}, {"w": 2, "title": "29. Счётчик очков Grow/1", "task": "[Мир 3: Логика и Реакции] Прибавь +1 к счётчику Grow/1 и выведи счёт на экран через Ped print \"СЧЁТ: {Grow/1}\".", "hint": "Grow/1 = Grow/1 + 1\nPed print \"СЧЁТ: {Grow/1}\" [120 320] Dipant 2", "starter": "Pedmir 360 460\nGrow/1 = 0\n// Увеличь Grow/1 и выведи на экран:\n", "goal": "print_win"}, {"w": 2, "title": "30. Смена комнаты Psianuna", "task": "[Мир 3: Логика и Реакции] Создай комнату Psianuna (Финал) с надписью \"ПОБЕДА!\" и перейди в неё через Dip Psianuna (Финал).", "hint": "Psianuna (Финал)\nPed print \"ПОБЕДА!\" [120 300] Dipant 2.4\nDip Psianuna (Финал)", "starter": "Pedmir 360 460\n// Опиши комнату и переход:\n", "goal": "print_win"}, {"w": 3, "title": "31. Прыжок через пропасть", "task": "[Мир 4: Хроно-магия Hamal] Перепрыгни препятствие pekstand/1 с помощью pekjump и коснись bis/1.", "hint": "Chel pekjump 1.6 dipaut (0.4) Chel perdia 220", "starter": "Pedmir 360 460\nPed Chel [40 60]\nPed pekstand/1 [130 60] ip 50 an 45 zogl sPektr #ef4444\nPed bis/1 [270 60] sPektr #4ade80\n// Допиши прыжок и шаг:\n", "goal": "reach_bis"}, {"w": 3, "title": "32. Упругий батут jbou", "task": "[Мир 4: Хроно-магия Hamal] Задай платформе pekstand/1 упругость jbou 1.5, чтобы шар bis/1 подпрыгнул до верхней цели!", "hint": "Dip bis/1 RChed 14 (sPektr #38bdf8)", "starter": "Pedmir 360 460\nPed pekstand/1 [120 70] ip 120 an 18 zogl sPektr #38bdf8\nPed bis/1 [170 220] jbou 1.2\n// Усиль отскок или ударь по мячу:\n", "goal": "has_rched"}, {"w": 3, "title": "33. Условие pska ... top top", "task": "[Мир 4: Хроно-магия Hamal] Напиши правило pska: когда Chel коснётся bis/1 (-Chel ~> bis/1-), выведи на экран \"ПОБЕДА!\" через Ped print.", "hint": "pska -Chel ~> bis/1- top top Ped print \"ПОБЕДА!\" [120 340] Dipant 2", "starter": "Pedmir 360 460\nPed Chel [50 60]\nPed bis/1 [210 60] sPektr #facc15\n// Напиши pska условие:\n\nChel perdia 150", "goal": "print_win"}, {"w": 3, "title": "34. Хроно-таймер TikBis", "task": "[Мир 4: Хроно-магия Hamal] Запусти обратный отсчёт Ped TikBis 3- в [160 360] и через Seksha (1.5) выведи \"TenBis!\".", "hint": "Ped TikBis 3- [160 360] Dipant 2\nSeksha (1.5) Ped print \"TenBis!\" [120 300] Dipant 2", "starter": "Pedmir 360 460\n// Запусти TikBis и надпись:\n", "goal": "print_win"}, {"w": 3, "title": "35. Плавный полёт Hamal", "task": "[Мир 4: Хроно-магия Hamal] Перемести шар bis/1 плавно в [280 320] за 1.2 секунды через Dip Hamal и включи ему шлейф RChed.", "hint": "Dip Hamal (bis/1 [280 320] (1.2)) RChed 16 (Speklo 80% sPektr #f97316)", "starter": "Pedmir 360 460\nPed bis/1 [50 80] ip 24 an 24 sPektr #f97316\n// Напиши Dip Hamal и RChed:\n", "goal": "has_rched"}, {"w": 3, "title": "36. Кнопка Kojacha", "task": "[Мир 4: Хроно-магия Hamal] Создай кнопку Ped Kojacha \"СТАРТ\" [110 220] и привяжи к ней выход надписи \"ГОТОВО!\".", "hint": "pska -Kojacha \"СТАРТ\"- top top Ped print \"ГОТОВО!\" [120 330] Dipant 2", "starter": "Pedmir 360 460\nPed Kojacha \"СТАРТ\" [110 220] ip 140 an 46 sPektr #2563eb #ffffff\n// Добавь pska для кнопки:\n", "goal": "print_win"}, {"w": 3, "title": "37. Загадка с подвохом: Не верь глазам", "task": "[Мир 4: Хроно-магия Hamal] Надпись говорит «Стена твёрдая», но ты можешь поменять её прозрачность Speklo 20% и пройти сквозь неё!", "hint": "Pid pekbatch/1\nChel perdia 230", "starter": "Pedmir 360 460\nPed print \"СТЕНА ТВЁРДАЯ!\" [90 360] Dipant 1.5\nPed pekbatch/1 [170 40] ip 26 an 150 zogl sPektr #ef4444\nPed Chel [40 60]\nPed bis/1 [280 60] sPektr #4ade80\n", "goal": "reach_bis"}, {"w": 3, "title": "38. Смэш ТенБис в прыжке", "task": "[Мир 4: Хроно-магия Hamal] Подпрыгни (pekjump) и нанеси огненный удар (Drak) по bis/1, включив оранжевый след RChed #f97316!", "hint": "Dip bis/1 RChed 18 (sPektr #f97316)\nChel pekjump 1.5 dipaut (0.35) Chel Drak", "starter": "Pedmir 360 460\nPed Chel [110 60]\nPed bis/1 [155 150] ip 20 an 20 sPektr #ffffff\n", "goal": "has_rched"}, {"w": 3, "title": "39. Счётчик очков Grow/1", "task": "[Мир 4: Хроно-магия Hamal] Прибавь +1 к счётчику Grow/1 и выведи счёт на экран через Ped print \"СЧЁТ: {Grow/1}\".", "hint": "Grow/1 = Grow/1 + 1\nPed print \"СЧЁТ: {Grow/1}\" [120 320] Dipant 2", "starter": "Pedmir 360 460\nGrow/1 = 0\n// Увеличь Grow/1 и выведи на экран:\n", "goal": "print_win"}, {"w": 3, "title": "40. Смена комнаты Psianuna", "task": "[Мир 4: Хроно-магия Hamal] Создай комнату Psianuna (Финал) с надписью \"ПОБЕДА!\" и перейди в неё через Dip Psianuna (Финал).", "hint": "Psianuna (Финал)\nPed print \"ПОБЕДА!\" [120 300] Dipant 2.4\nDip Psianuna (Финал)", "starter": "Pedmir 360 460\n// Опиши комнату и переход:\n", "goal": "print_win"}, {"w": 4, "title": "41. Прыжок через пропасть", "task": "[Мир 5: Тени, Слои и Шлейфы] Перепрыгни препятствие pekstand/1 с помощью pekjump и коснись bis/1.", "hint": "Chel pekjump 1.6 dipaut (0.4) Chel perdia 220", "starter": "Pedmir 360 460\nPed Chel [40 60]\nPed pekstand/1 [130 60] ip 50 an 45 zogl sPektr #ef4444\nPed bis/1 [270 60] sPektr #4ade80\n// Допиши прыжок и шаг:\n", "goal": "reach_bis"}, {"w": 4, "title": "42. Упругий батут jbou", "task": "[Мир 5: Тени, Слои и Шлейфы] Задай платформе pekstand/1 упругость jbou 1.5, чтобы шар bis/1 подпрыгнул до верхней цели!", "hint": "Dip bis/1 RChed 14 (sPektr #38bdf8)", "starter": "Pedmir 360 460\nPed pekstand/1 [120 70] ip 120 an 18 zogl sPektr #38bdf8\nPed bis/1 [170 220] jbou 1.2\n// Усиль отскок или ударь по мячу:\n", "goal": "has_rched"}, {"w": 4, "title": "43. Условие pska ... top top", "task": "[Мир 5: Тени, Слои и Шлейфы] Напиши правило pska: когда Chel коснётся bis/1 (-Chel ~> bis/1-), выведи на экран \"ПОБЕДА!\" через Ped print.", "hint": "pska -Chel ~> bis/1- top top Ped print \"ПОБЕДА!\" [120 340] Dipant 2", "starter": "Pedmir 360 460\nPed Chel [50 60]\nPed bis/1 [210 60] sPektr #facc15\n// Напиши pska условие:\n\nChel perdia 150", "goal": "print_win"}, {"w": 4, "title": "44. Хроно-таймер TikBis", "task": "[Мир 5: Тени, Слои и Шлейфы] Запусти обратный отсчёт Ped TikBis 3- в [160 360] и через Seksha (1.5) выведи \"TenBis!\".", "hint": "Ped TikBis 3- [160 360] Dipant 2\nSeksha (1.5) Ped print \"TenBis!\" [120 300] Dipant 2", "starter": "Pedmir 360 460\n// Запусти TikBis и надпись:\n", "goal": "print_win"}, {"w": 4, "title": "45. Плавный полёт Hamal", "task": "[Мир 5: Тени, Слои и Шлейфы] Перемести шар bis/1 плавно в [280 320] за 1.2 секунды через Dip Hamal и включи ему шлейф RChed.", "hint": "Dip Hamal (bis/1 [280 320] (1.2)) RChed 16 (Speklo 80% sPektr #f97316)", "starter": "Pedmir 360 460\nPed bis/1 [50 80] ip 24 an 24 sPektr #f97316\n// Напиши Dip Hamal и RChed:\n", "goal": "has_rched"}, {"w": 4, "title": "46. Кнопка Kojacha", "task": "[Мир 5: Тени, Слои и Шлейфы] Создай кнопку Ped Kojacha \"СТАРТ\" [110 220] и привяжи к ней выход надписи \"ГОТОВО!\".", "hint": "pska -Kojacha \"СТАРТ\"- top top Ped print \"ГОТОВО!\" [120 330] Dipant 2", "starter": "Pedmir 360 460\nPed Kojacha \"СТАРТ\" [110 220] ip 140 an 46 sPektr #2563eb #ffffff\n// Добавь pska для кнопки:\n", "goal": "print_win"}, {"w": 4, "title": "47. Загадка с подвохом: Не верь глазам", "task": "[Мир 5: Тени, Слои и Шлейфы] Надпись говорит «Стена твёрдая», но ты можешь поменять её прозрачность Speklo 20% и пройти сквозь неё!", "hint": "Pid pekbatch/1\nChel perdia 230", "starter": "Pedmir 360 460\nPed print \"СТЕНА ТВЁРДАЯ!\" [90 360] Dipant 1.5\nPed pekbatch/1 [170 40] ip 26 an 150 zogl sPektr #ef4444\nPed Chel [40 60]\nPed bis/1 [280 60] sPektr #4ade80\n", "goal": "reach_bis"}, {"w": 4, "title": "48. Смэш ТенБис в прыжке", "task": "[Мир 5: Тени, Слои и Шлейфы] Подпрыгни (pekjump) и нанеси огненный удар (Drak) по bis/1, включив оранжевый след RChed #f97316!", "hint": "Dip bis/1 RChed 18 (sPektr #f97316)\nChel pekjump 1.5 dipaut (0.35) Chel Drak", "starter": "Pedmir 360 460\nPed Chel [110 60]\nPed bis/1 [155 150] ip 20 an 20 sPektr #ffffff\n", "goal": "has_rched"}, {"w": 4, "title": "49. Счётчик очков Grow/1", "task": "[Мир 5: Тени, Слои и Шлейфы] Прибавь +1 к счётчику Grow/1 и выведи счёт на экран через Ped print \"СЧЁТ: {Grow/1}\".", "hint": "Grow/1 = Grow/1 + 1\nPed print \"СЧЁТ: {Grow/1}\" [120 320] Dipant 2", "starter": "Pedmir 360 460\nGrow/1 = 0\n// Увеличь Grow/1 и выведи на экран:\n", "goal": "print_win"}, {"w": 4, "title": "50. Смена комнаты Psianuna", "task": "[Мир 5: Тени, Слои и Шлейфы] Создай комнату Psianuna (Финал) с надписью \"ПОБЕДА!\" и перейди в неё через Dip Psianuna (Финал).", "hint": "Psianuna (Финал)\nPed print \"ПОБЕДА!\" [120 300] Dipant 2.4\nDip Psianuna (Финал)", "starter": "Pedmir 360 460\n// Опиши комнату и переход:\n", "goal": "print_win"}, {"w": 5, "title": "51. Прыжок через пропасть", "task": "[Мир 6: Комнаты и Интерфейс] Перепрыгни препятствие pekstand/1 с помощью pekjump и коснись bis/1.", "hint": "Chel pekjump 1.6 dipaut (0.4) Chel perdia 220", "starter": "Pedmir 360 460\nPed Chel [40 60]\nPed pekstand/1 [130 60] ip 50 an 45 zogl sPektr #ef4444\nPed bis/1 [270 60] sPektr #4ade80\n// Допиши прыжок и шаг:\n", "goal": "reach_bis"}, {"w": 5, "title": "52. Упругий батут jbou", "task": "[Мир 6: Комнаты и Интерфейс] Задай платформе pekstand/1 упругость jbou 1.5, чтобы шар bis/1 подпрыгнул до верхней цели!", "hint": "Dip bis/1 RChed 14 (sPektr #38bdf8)", "starter": "Pedmir 360 460\nPed pekstand/1 [120 70] ip 120 an 18 zogl sPektr #38bdf8\nPed bis/1 [170 220] jbou 1.2\n// Усиль отскок или ударь по мячу:\n", "goal": "has_rched"}, {"w": 5, "title": "53. Условие pska ... top top", "task": "[Мир 6: Комнаты и Интерфейс] Напиши правило pska: когда Chel коснётся bis/1 (-Chel ~> bis/1-), выведи на экран \"ПОБЕДА!\" через Ped print.", "hint": "pska -Chel ~> bis/1- top top Ped print \"ПОБЕДА!\" [120 340] Dipant 2", "starter": "Pedmir 360 460\nPed Chel [50 60]\nPed bis/1 [210 60] sPektr #facc15\n// Напиши pska условие:\n\nChel perdia 150", "goal": "print_win"}, {"w": 5, "title": "54. Хроно-таймер TikBis", "task": "[Мир 6: Комнаты и Интерфейс] Запусти обратный отсчёт Ped TikBis 3- в [160 360] и через Seksha (1.5) выведи \"TenBis!\".", "hint": "Ped TikBis 3- [160 360] Dipant 2\nSeksha (1.5) Ped print \"TenBis!\" [120 300] Dipant 2", "starter": "Pedmir 360 460\n// Запусти TikBis и надпись:\n", "goal": "print_win"}, {"w": 5, "title": "55. Плавный полёт Hamal", "task": "[Мир 6: Комнаты и Интерфейс] Перемести шар bis/1 плавно в [280 320] за 1.2 секунды через Dip Hamal и включи ему шлейф RChed.", "hint": "Dip Hamal (bis/1 [280 320] (1.2)) RChed 16 (Speklo 80% sPektr #f97316)", "starter": "Pedmir 360 460\nPed bis/1 [50 80] ip 24 an 24 sPektr #f97316\n// Напиши Dip Hamal и RChed:\n", "goal": "has_rched"}, {"w": 5, "title": "56. Кнопка Kojacha", "task": "[Мир 6: Комнаты и Интерфейс] Создай кнопку Ped Kojacha \"СТАРТ\" [110 220] и привяжи к ней выход надписи \"ГОТОВО!\".", "hint": "pska -Kojacha \"СТАРТ\"- top top Ped print \"ГОТОВО!\" [120 330] Dipant 2", "starter": "Pedmir 360 460\nPed Kojacha \"СТАРТ\" [110 220] ip 140 an 46 sPektr #2563eb #ffffff\n// Добавь pska для кнопки:\n", "goal": "print_win"}, {"w": 5, "title": "57. Загадка с подвохом: Не верь глазам", "task": "[Мир 6: Комнаты и Интерфейс] Надпись говорит «Стена твёрдая», но ты можешь поменять её прозрачность Speklo 20% и пройти сквозь неё!", "hint": "Pid pekbatch/1\nChel perdia 230", "starter": "Pedmir 360 460\nPed print \"СТЕНА ТВЁРДАЯ!\" [90 360] Dipant 1.5\nPed pekbatch/1 [170 40] ip 26 an 150 zogl sPektr #ef4444\nPed Chel [40 60]\nPed bis/1 [280 60] sPektr #4ade80\n", "goal": "reach_bis"}, {"w": 5, "title": "58. Смэш ТенБис в прыжке", "task": "[Мир 6: Комнаты и Интерфейс] Подпрыгни (pekjump) и нанеси огненный удар (Drak) по bis/1, включив оранжевый след RChed #f97316!", "hint": "Dip bis/1 RChed 18 (sPektr #f97316)\nChel pekjump 1.5 dipaut (0.35) Chel Drak", "starter": "Pedmir 360 460\nPed Chel [110 60]\nPed bis/1 [155 150] ip 20 an 20 sPektr #ffffff\n", "goal": "has_rched"}, {"w": 5, "title": "59. Счётчик очков Grow/1", "task": "[Мир 6: Комнаты и Интерфейс] Прибавь +1 к счётчику Grow/1 и выведи счёт на экран через Ped print \"СЧЁТ: {Grow/1}\".", "hint": "Grow/1 = Grow/1 + 1\nPed print \"СЧЁТ: {Grow/1}\" [120 320] Dipant 2", "starter": "Pedmir 360 460\nGrow/1 = 0\n// Увеличь Grow/1 и выведи на экран:\n", "goal": "print_win"}, {"w": 5, "title": "60. Смена комнаты Psianuna", "task": "[Мир 6: Комнаты и Интерфейс] Создай комнату Psianuna (Финал) с надписью \"ПОБЕДА!\" и перейди в неё через Dip Psianuna (Финал).", "hint": "Psianuna (Финал)\nPed print \"ПОБЕДА!\" [120 300] Dipant 2.4\nDip Psianuna (Финал)", "starter": "Pedmir 360 460\n// Опиши комнату и переход:\n", "goal": "print_win"}, {"w": 6, "title": "61. Прыжок через пропасть", "task": "[Мир 7: Иллюзии с подвохом] Перепрыгни препятствие pekstand/1 с помощью pekjump и коснись bis/1.", "hint": "Chel pekjump 1.6 dipaut (0.4) Chel perdia 220", "starter": "Pedmir 360 460\nPed Chel [40 60]\nPed pekstand/1 [130 60] ip 50 an 45 zogl sPektr #ef4444\nPed bis/1 [270 60] sPektr #4ade80\n// Допиши прыжок и шаг:\n", "goal": "reach_bis"}, {"w": 6, "title": "62. Упругий батут jbou", "task": "[Мир 7: Иллюзии с подвохом] Задай платформе pekstand/1 упругость jbou 1.5, чтобы шар bis/1 подпрыгнул до верхней цели!", "hint": "Dip bis/1 RChed 14 (sPektr #38bdf8)", "starter": "Pedmir 360 460\nPed pekstand/1 [120 70] ip 120 an 18 zogl sPektr #38bdf8\nPed bis/1 [170 220] jbou 1.2\n// Усиль отскок или ударь по мячу:\n", "goal": "has_rched"}, {"w": 6, "title": "63. Условие pska ... top top", "task": "[Мир 7: Иллюзии с подвохом] Напиши правило pska: когда Chel коснётся bis/1 (-Chel ~> bis/1-), выведи на экран \"ПОБЕДА!\" через Ped print.", "hint": "pska -Chel ~> bis/1- top top Ped print \"ПОБЕДА!\" [120 340] Dipant 2", "starter": "Pedmir 360 460\nPed Chel [50 60]\nPed bis/1 [210 60] sPektr #facc15\n// Напиши pska условие:\n\nChel perdia 150", "goal": "print_win"}, {"w": 6, "title": "64. Хроно-таймер TikBis", "task": "[Мир 7: Иллюзии с подвохом] Запусти обратный отсчёт Ped TikBis 3- в [160 360] и через Seksha (1.5) выведи \"TenBis!\".", "hint": "Ped TikBis 3- [160 360] Dipant 2\nSeksha (1.5) Ped print \"TenBis!\" [120 300] Dipant 2", "starter": "Pedmir 360 460\n// Запусти TikBis и надпись:\n", "goal": "print_win"}, {"w": 6, "title": "65. Плавный полёт Hamal", "task": "[Мир 7: Иллюзии с подвохом] Перемести шар bis/1 плавно в [280 320] за 1.2 секунды через Dip Hamal и включи ему шлейф RChed.", "hint": "Dip Hamal (bis/1 [280 320] (1.2)) RChed 16 (Speklo 80% sPektr #f97316)", "starter": "Pedmir 360 460\nPed bis/1 [50 80] ip 24 an 24 sPektr #f97316\n// Напиши Dip Hamal и RChed:\n", "goal": "has_rched"}, {"w": 6, "title": "66. Кнопка Kojacha", "task": "[Мир 7: Иллюзии с подвохом] Создай кнопку Ped Kojacha \"СТАРТ\" [110 220] и привяжи к ней выход надписи \"ГОТОВО!\".", "hint": "pska -Kojacha \"СТАРТ\"- top top Ped print \"ГОТОВО!\" [120 330] Dipant 2", "starter": "Pedmir 360 460\nPed Kojacha \"СТАРТ\" [110 220] ip 140 an 46 sPektr #2563eb #ffffff\n// Добавь pska для кнопки:\n", "goal": "print_win"}, {"w": 6, "title": "67. Загадка с подвохом: Не верь глазам", "task": "[Мир 7: Иллюзии с подвохом] Надпись говорит «Стена твёрдая», но ты можешь поменять её прозрачность Speklo 20% и пройти сквозь неё!", "hint": "Pid pekbatch/1\nChel perdia 230", "starter": "Pedmir 360 460\nPed print \"СТЕНА ТВЁРДАЯ!\" [90 360] Dipant 1.5\nPed pekbatch/1 [170 40] ip 26 an 150 zogl sPektr #ef4444\nPed Chel [40 60]\nPed bis/1 [280 60] sPektr #4ade80\n", "goal": "reach_bis"}, {"w": 6, "title": "68. Смэш ТенБис в прыжке", "task": "[Мир 7: Иллюзии с подвохом] Подпрыгни (pekjump) и нанеси огненный удар (Drak) по bis/1, включив оранжевый след RChed #f97316!", "hint": "Dip bis/1 RChed 18 (sPektr #f97316)\nChel pekjump 1.5 dipaut (0.35) Chel Drak", "starter": "Pedmir 360 460\nPed Chel [110 60]\nPed bis/1 [155 150] ip 20 an 20 sPektr #ffffff\n", "goal": "has_rched"}, {"w": 6, "title": "69. Счётчик очков Grow/1", "task": "[Мир 7: Иллюзии с подвохом] Прибавь +1 к счётчику Grow/1 и выведи счёт на экран через Ped print \"СЧЁТ: {Grow/1}\".", "hint": "Grow/1 = Grow/1 + 1\nPed print \"СЧЁТ: {Grow/1}\" [120 320] Dipant 2", "starter": "Pedmir 360 460\nGrow/1 = 0\n// Увеличь Grow/1 и выведи на экран:\n", "goal": "print_win"}, {"w": 6, "title": "70. Смена комнаты Psianuna", "task": "[Мир 7: Иллюзии с подвохом] Создай комнату Psianuna (Финал) с надписью \"ПОБЕДА!\" и перейди в неё через Dip Psianuna (Финал).", "hint": "Psianuna (Финал)\nPed print \"ПОБЕДА!\" [120 300] Dipant 2.4\nDip Psianuna (Финал)", "starter": "Pedmir 360 460\n// Опиши комнату и переход:\n", "goal": "print_win"}, {"w": 7, "title": "71. Прыжок через пропасть", "task": "[Мир 8: Арена ТенБис] Перепрыгни препятствие pekstand/1 с помощью pekjump и коснись bis/1.", "hint": "Chel pekjump 1.6 dipaut (0.4) Chel perdia 220", "starter": "Pedmir 360 460\nPed Chel [40 60]\nPed pekstand/1 [130 60] ip 50 an 45 zogl sPektr #ef4444\nPed bis/1 [270 60] sPektr #4ade80\n// Допиши прыжок и шаг:\n", "goal": "reach_bis"}, {"w": 7, "title": "72. Упругий батут jbou", "task": "[Мир 8: Арена ТенБис] Задай платформе pekstand/1 упругость jbou 1.5, чтобы шар bis/1 подпрыгнул до верхней цели!", "hint": "Dip bis/1 RChed 14 (sPektr #38bdf8)", "starter": "Pedmir 360 460\nPed pekstand/1 [120 70] ip 120 an 18 zogl sPektr #38bdf8\nPed bis/1 [170 220] jbou 1.2\n// Усиль отскок или ударь по мячу:\n", "goal": "has_rched"}, {"w": 7, "title": "73. Условие pska ... top top", "task": "[Мир 8: Арена ТенБис] Напиши правило pska: когда Chel коснётся bis/1 (-Chel ~> bis/1-), выведи на экран \"ПОБЕДА!\" через Ped print.", "hint": "pska -Chel ~> bis/1- top top Ped print \"ПОБЕДА!\" [120 340] Dipant 2", "starter": "Pedmir 360 460\nPed Chel [50 60]\nPed bis/1 [210 60] sPektr #facc15\n// Напиши pska условие:\n\nChel perdia 150", "goal": "print_win"}, {"w": 7, "title": "74. Хроно-таймер TikBis", "task": "[Мир 8: Арена ТенБис] Запусти обратный отсчёт Ped TikBis 3- в [160 360] и через Seksha (1.5) выведи \"TenBis!\".", "hint": "Ped TikBis 3- [160 360] Dipant 2\nSeksha (1.5) Ped print \"TenBis!\" [120 300] Dipant 2", "starter": "Pedmir 360 460\n// Запусти TikBis и надпись:\n", "goal": "print_win"}, {"w": 7, "title": "75. Плавный полёт Hamal", "task": "[Мир 8: Арена ТенБис] Перемести шар bis/1 плавно в [280 320] за 1.2 секунды через Dip Hamal и включи ему шлейф RChed.", "hint": "Dip Hamal (bis/1 [280 320] (1.2)) RChed 16 (Speklo 80% sPektr #f97316)", "starter": "Pedmir 360 460\nPed bis/1 [50 80] ip 24 an 24 sPektr #f97316\n// Напиши Dip Hamal и RChed:\n", "goal": "has_rched"}, {"w": 7, "title": "76. Кнопка Kojacha", "task": "[Мир 8: Арена ТенБис] Создай кнопку Ped Kojacha \"СТАРТ\" [110 220] и привяжи к ней выход надписи \"ГОТОВО!\".", "hint": "pska -Kojacha \"СТАРТ\"- top top Ped print \"ГОТОВО!\" [120 330] Dipant 2", "starter": "Pedmir 360 460\nPed Kojacha \"СТАРТ\" [110 220] ip 140 an 46 sPektr #2563eb #ffffff\n// Добавь pska для кнопки:\n", "goal": "print_win"}, {"w": 7, "title": "77. Загадка с подвохом: Не верь глазам", "task": "[Мир 8: Арена ТенБис] Надпись говорит «Стена твёрдая», но ты можешь поменять её прозрачность Speklo 20% и пройти сквозь неё!", "hint": "Pid pekbatch/1\nChel perdia 230", "starter": "Pedmir 360 460\nPed print \"СТЕНА ТВЁРДАЯ!\" [90 360] Dipant 1.5\nPed pekbatch/1 [170 40] ip 26 an 150 zogl sPektr #ef4444\nPed Chel [40 60]\nPed bis/1 [280 60] sPektr #4ade80\n", "goal": "reach_bis"}, {"w": 7, "title": "78. Смэш ТенБис в прыжке", "task": "[Мир 8: Арена ТенБис] Подпрыгни (pekjump) и нанеси огненный удар (Drak) по bis/1, включив оранжевый след RChed #f97316!", "hint": "Dip bis/1 RChed 18 (sPektr #f97316)\nChel pekjump 1.5 dipaut (0.35) Chel Drak", "starter": "Pedmir 360 460\nPed Chel [110 60]\nPed bis/1 [155 150] ip 20 an 20 sPektr #ffffff\n", "goal": "has_rched"}, {"w": 7, "title": "79. Счётчик очков Grow/1", "task": "[Мир 8: Арена ТенБис] Прибавь +1 к счётчику Grow/1 и выведи счёт на экран через Ped print \"СЧЁТ: {Grow/1}\".", "hint": "Grow/1 = Grow/1 + 1\nPed print \"СЧЁТ: {Grow/1}\" [120 320] Dipant 2", "starter": "Pedmir 360 460\nGrow/1 = 0\n// Увеличь Grow/1 и выведи на экран:\n", "goal": "print_win"}, {"w": 7, "title": "80. Смена комнаты Psianuna", "task": "[Мир 8: Арена ТенБис] Создай комнату Psianuna (Финал) с надписью \"ПОБЕДА!\" и перейди в неё через Dip Psianuna (Финал).", "hint": "Psianuna (Финал)\nPed print \"ПОБЕДА!\" [120 300] Dipant 2.4\nDip Psianuna (Финал)", "starter": "Pedmir 360 460\n// Опиши комнату и переход:\n", "goal": "print_win"}, {"w": 8, "title": "81. Прыжок через пропасть", "task": "[Мир 9: Мастерство Синтаксиса] Перепрыгни препятствие pekstand/1 с помощью pekjump и коснись bis/1.", "hint": "Chel pekjump 1.6 dipaut (0.4) Chel perdia 220", "starter": "Pedmir 360 460\nPed Chel [40 60]\nPed pekstand/1 [130 60] ip 50 an 45 zogl sPektr #ef4444\nPed bis/1 [270 60] sPektr #4ade80\n// Допиши прыжок и шаг:\n", "goal": "reach_bis"}, {"w": 8, "title": "82. Упругий батут jbou", "task": "[Мир 9: Мастерство Синтаксиса] Задай платформе pekstand/1 упругость jbou 1.5, чтобы шар bis/1 подпрыгнул до верхней цели!", "hint": "Dip bis/1 RChed 14 (sPektr #38bdf8)", "starter": "Pedmir 360 460\nPed pekstand/1 [120 70] ip 120 an 18 zogl sPektr #38bdf8\nPed bis/1 [170 220] jbou 1.2\n// Усиль отскок или ударь по мячу:\n", "goal": "has_rched"}, {"w": 8, "title": "83. Условие pska ... top top", "task": "[Мир 9: Мастерство Синтаксиса] Напиши правило pska: когда Chel коснётся bis/1 (-Chel ~> bis/1-), выведи на экран \"ПОБЕДА!\" через Ped print.", "hint": "pska -Chel ~> bis/1- top top Ped print \"ПОБЕДА!\" [120 340] Dipant 2", "starter": "Pedmir 360 460\nPed Chel [50 60]\nPed bis/1 [210 60] sPektr #facc15\n// Напиши pska условие:\n\nChel perdia 150", "goal": "print_win"}, {"w": 8, "title": "84. Хроно-таймер TikBis", "task": "[Мир 9: Мастерство Синтаксиса] Запусти обратный отсчёт Ped TikBis 3- в [160 360] и через Seksha (1.5) выведи \"TenBis!\".", "hint": "Ped TikBis 3- [160 360] Dipant 2\nSeksha (1.5) Ped print \"TenBis!\" [120 300] Dipant 2", "starter": "Pedmir 360 460\n// Запусти TikBis и надпись:\n", "goal": "print_win"}, {"w": 8, "title": "85. Плавный полёт Hamal", "task": "[Мир 9: Мастерство Синтаксиса] Перемести шар bis/1 плавно в [280 320] за 1.2 секунды через Dip Hamal и включи ему шлейф RChed.", "hint": "Dip Hamal (bis/1 [280 320] (1.2)) RChed 16 (Speklo 80% sPektr #f97316)", "starter": "Pedmir 360 460\nPed bis/1 [50 80] ip 24 an 24 sPektr #f97316\n// Напиши Dip Hamal и RChed:\n", "goal": "has_rched"}, {"w": 8, "title": "86. Кнопка Kojacha", "task": "[Мир 9: Мастерство Синтаксиса] Создай кнопку Ped Kojacha \"СТАРТ\" [110 220] и привяжи к ней выход надписи \"ГОТОВО!\".", "hint": "pska -Kojacha \"СТАРТ\"- top top Ped print \"ГОТОВО!\" [120 330] Dipant 2", "starter": "Pedmir 360 460\nPed Kojacha \"СТАРТ\" [110 220] ip 140 an 46 sPektr #2563eb #ffffff\n// Добавь pska для кнопки:\n", "goal": "print_win"}, {"w": 8, "title": "87. Загадка с подвохом: Не верь глазам", "task": "[Мир 9: Мастерство Синтаксиса] Надпись говорит «Стена твёрдая», но ты можешь поменять её прозрачность Speklo 20% и пройти сквозь неё!", "hint": "Pid pekbatch/1\nChel perdia 230", "starter": "Pedmir 360 460\nPed print \"СТЕНА ТВЁРДАЯ!\" [90 360] Dipant 1.5\nPed pekbatch/1 [170 40] ip 26 an 150 zogl sPektr #ef4444\nPed Chel [40 60]\nPed bis/1 [280 60] sPektr #4ade80\n", "goal": "reach_bis"}, {"w": 8, "title": "88. Смэш ТенБис в прыжке", "task": "[Мир 9: Мастерство Синтаксиса] Подпрыгни (pekjump) и нанеси огненный удар (Drak) по bis/1, включив оранжевый след RChed #f97316!", "hint": "Dip bis/1 RChed 18 (sPektr #f97316)\nChel pekjump 1.5 dipaut (0.35) Chel Drak", "starter": "Pedmir 360 460\nPed Chel [110 60]\nPed bis/1 [155 150] ip 20 an 20 sPektr #ffffff\n", "goal": "has_rched"}, {"w": 8, "title": "89. Счётчик очков Grow/1", "task": "[Мир 9: Мастерство Синтаксиса] Прибавь +1 к счётчику Grow/1 и выведи счёт на экран через Ped print \"СЧЁТ: {Grow/1}\".", "hint": "Grow/1 = Grow/1 + 1\nPed print \"СЧЁТ: {Grow/1}\" [120 320] Dipant 2", "starter": "Pedmir 360 460\nGrow/1 = 0\n// Увеличь Grow/1 и выведи на экран:\n", "goal": "print_win"}, {"w": 8, "title": "90. Смена комнаты Psianuna", "task": "[Мир 9: Мастерство Синтаксиса] Создай комнату Psianuna (Финал) с надписью \"ПОБЕДА!\" и перейди в неё через Dip Psianuna (Финал).", "hint": "Psianuna (Финал)\nPed print \"ПОБЕДА!\" [120 300] Dipant 2.4\nDip Psianuna (Финал)", "starter": "Pedmir 360 460\n// Опиши комнату и переход:\n", "goal": "print_win"}, {"w": 9, "title": "91. Прыжок через пропасть", "task": "[Мир 10: Цитадель Демиурга] Перепрыгни препятствие pekstand/1 с помощью pekjump и коснись bis/1.", "hint": "Chel pekjump 1.6 dipaut (0.4) Chel perdia 220", "starter": "Pedmir 360 460\nPed Chel [40 60]\nPed pekstand/1 [130 60] ip 50 an 45 zogl sPektr #ef4444\nPed bis/1 [270 60] sPektr #4ade80\n// Допиши прыжок и шаг:\n", "goal": "reach_bis"}, {"w": 9, "title": "92. Упругий батут jbou", "task": "[Мир 10: Цитадель Демиурга] Задай платформе pekstand/1 упругость jbou 1.5, чтобы шар bis/1 подпрыгнул до верхней цели!", "hint": "Dip bis/1 RChed 14 (sPektr #38bdf8)", "starter": "Pedmir 360 460\nPed pekstand/1 [120 70] ip 120 an 18 zogl sPektr #38bdf8\nPed bis/1 [170 220] jbou 1.2\n// Усиль отскок или ударь по мячу:\n", "goal": "has_rched"}, {"w": 9, "title": "93. Условие pska ... top top", "task": "[Мир 10: Цитадель Демиурга] Напиши правило pska: когда Chel коснётся bis/1 (-Chel ~> bis/1-), выведи на экран \"ПОБЕДА!\" через Ped print.", "hint": "pska -Chel ~> bis/1- top top Ped print \"ПОБЕДА!\" [120 340] Dipant 2", "starter": "Pedmir 360 460\nPed Chel [50 60]\nPed bis/1 [210 60] sPektr #facc15\n// Напиши pska условие:\n\nChel perdia 150", "goal": "print_win"}, {"w": 9, "title": "94. Хроно-таймер TikBis", "task": "[Мир 10: Цитадель Демиурга] Запусти обратный отсчёт Ped TikBis 3- в [160 360] и через Seksha (1.5) выведи \"TenBis!\".", "hint": "Ped TikBis 3- [160 360] Dipant 2\nSeksha (1.5) Ped print \"TenBis!\" [120 300] Dipant 2", "starter": "Pedmir 360 460\n// Запусти TikBis и надпись:\n", "goal": "print_win"}, {"w": 9, "title": "95. Плавный полёт Hamal", "task": "[Мир 10: Цитадель Демиурга] Перемести шар bis/1 плавно в [280 320] за 1.2 секунды через Dip Hamal и включи ему шлейф RChed.", "hint": "Dip Hamal (bis/1 [280 320] (1.2)) RChed 16 (Speklo 80% sPektr #f97316)", "starter": "Pedmir 360 460\nPed bis/1 [50 80] ip 24 an 24 sPektr #f97316\n// Напиши Dip Hamal и RChed:\n", "goal": "has_rched"}, {"w": 9, "title": "96. Кнопка Kojacha", "task": "[Мир 10: Цитадель Демиурга] Создай кнопку Ped Kojacha \"СТАРТ\" [110 220] и привяжи к ней выход надписи \"ГОТОВО!\".", "hint": "pska -Kojacha \"СТАРТ\"- top top Ped print \"ГОТОВО!\" [120 330] Dipant 2", "starter": "Pedmir 360 460\nPed Kojacha \"СТАРТ\" [110 220] ip 140 an 46 sPektr #2563eb #ffffff\n// Добавь pska для кнопки:\n", "goal": "print_win"}, {"w": 9, "title": "97. Загадка с подвохом: Не верь глазам", "task": "[Мир 10: Цитадель Демиурга] Надпись говорит «Стена твёрдая», но ты можешь поменять её прозрачность Speklo 20% и пройти сквозь неё!", "hint": "Pid pekbatch/1\nChel perdia 230", "starter": "Pedmir 360 460\nPed print \"СТЕНА ТВЁРДАЯ!\" [90 360] Dipant 1.5\nPed pekbatch/1 [170 40] ip 26 an 150 zogl sPektr #ef4444\nPed Chel [40 60]\nPed bis/1 [280 60] sPektr #4ade80\n", "goal": "reach_bis"}, {"w": 9, "title": "98. Смэш ТенБис в прыжке", "task": "[Мир 10: Цитадель Демиурга] Подпрыгни (pekjump) и нанеси огненный удар (Drak) по bis/1, включив оранжевый след RChed #f97316!", "hint": "Dip bis/1 RChed 18 (sPektr #f97316)\nChel pekjump 1.5 dipaut (0.35) Chel Drak", "starter": "Pedmir 360 460\nPed Chel [110 60]\nPed bis/1 [155 150] ip 20 an 20 sPektr #ffffff\n", "goal": "has_rched"}, {"w": 9, "title": "99. Счётчик очков Grow/1", "task": "[Мир 10: Цитадель Демиурга] Прибавь +1 к счётчику Grow/1 и выведи счёт на экран через Ped print \"СЧЁТ: {Grow/1}\".", "hint": "Grow/1 = Grow/1 + 1\nPed print \"СЧЁТ: {Grow/1}\" [120 320] Dipant 2", "starter": "Pedmir 360 460\nGrow/1 = 0\n// Увеличь Grow/1 и выведи на экран:\n", "goal": "print_win"}, {"w": 9, "title": "100. Смена комнаты Psianuna", "task": "[Мир 10: Цитадель Демиурга] Создай комнату Psianuna (Финал) с надписью \"ПОБЕДА!\" и перейди в неё через Dip Psianuna (Финал).", "hint": "Psianuna (Финал)\nPed print \"ПОБЕДА!\" [120 300] Dipant 2.4\nDip Psianuna (Финал)", "starter": "Pedmir 360 460\n// Опиши комнату и переход:\n", "goal": "print_win"}];
+let curLvl = parseInt(localStorage.getItem('pekap_m_lvl') || '0');
+let solved = JSON.parse(localStorage.getItem('pekap_m_solved') || '[]');
+const cvs = document.getElementById('game');
+const ctx = cvs.getContext('2d');
 
-const HANDCRAFTED = [
-  {
-    t: 'Помоги <span class="drag-word" id="dw-chel">Chel</span> попасть на платформу, но внизу его нет!',
-    hint: 'Нажми прямо на синее слово «Chel» внутри текста задания выше, чтобы вставить его в код!',
-    pool: ['Ped', '[140 160]', 'Pekstand/1', 'zogl'],
-    setup(arena) {
-      addObj(arena, 'plat', 100, 210, 140, 26, 'ПЕКСТАНД');
-      document.getElementById('dw-chel').onclick = () => addChipToCode('Chel');
-    },
-    check(c) { return (c.includes('Ped') && c.includes('Chel')) || c.join(' ') === 'Chel'; },
-    altWin: 'Хитрость Brain Out: ты вытащил слово прямо из условия!'
-  },
-  {
-    t: 'Сотри чёрный туман пальцем и удали ловушку <span class="drag-word">bis/1</span>!',
-    hint: 'Потри пальцем по экрану арены, а затем собери: Pid bis/1 (или тапни по ловушке 3 раза).',
-    pool: ['Pid', 'Ped', 'Dip', 'bis/1', 'Chel', 'nezogl'],
-    setup(arena) {
-      const b = addObj(arena, 'trap', 135, 110, 70, 70, 'bis/1');
-      let taps = 0;
-      b.onclick = () => { taps++; b.style.transform = `scale(${1 - taps*0.2})`; if (taps >= 3) winLevel('Секрет: ты разбил ловушку тапами!'); };
-      addScratchLayer(arena, 'ПОТРИ ЭКРАН ПАЛЬЦЕМ');
-    },
-    check(c) { return c[0] === 'Pid' && c[1] === 'bis/1'; }
-  },
-  {
-    t: 'Сделай так, чтобы Chel прошёл через огромную стену (высота 180)!',
-    hint: 'Увеличь Chel через Dipant 4, сделай стену прозрачной (nezogl) ИЛИ перетащи Chel пальцем через верх!',
-    pool: ['Chel', 'Dipant', '4', 'pekbatch/1', 'nezogl', 'zogl', 'Paslop {0}'],
-    setup(arena) {
-      addObj(arena, 'wall', 175, 65, 34, 175, 'СТЕНА 180');
-      const ch = addObj(arena, 'chel', 55, 180, 36, 56, 'Chel', true);
-      ch.onDragEnd = (x) => { if (x > 215) winLevel('Нелинейный ход: ты перенёс Chel вручную!'); };
-    },
-    check(c) {
-      const s = c.join(' ');
-      return (s.includes('Chel') && s.includes('Dipant') && s.includes('4')) || (s.includes('pekbatch/1') && s.includes('nezogl'));
-    }
-  },
-  {
-    t: 'Спрячь ключ за воротами! У ворот сейчас слой <b>Paslop {5}</b>.',
-    hint: 'Поставь ключу слой ниже 5 (Paslop {1}) ИЛИ перетащи ключ пальцем прямо за ворота.',
-    pool: ['bis/1', 'Paslop {1}', 'Paslop {10}', 'Chel', 'Paslop {0}', 'nezogl'],
-    setup(arena) {
-      const g = addObj(arena, 'gate', 130, 80, 120, 130, 'ВОРОТА {5}');
-      g.style.zIndex = 5; g.style.background = '#181818';
-      const k = addObj(arena, 'key', 40, 120, 56, 44, 'КЛЮЧ', true);
-      k.style.zIndex = 6;
-      k.onDragEnd = (x, y) => { if (x > 135 && x < 220 && y > 85 && y < 180) { k.style.zIndex = 2; winLevel('Ключ спрятан за воротами!'); } };
-    },
-    check(c) { const s = c.join(' '); return s.includes('bis/1') && s.includes('Paslop {1}'); }
-  },
-  {
-    t: 'Солнце слепит глаза! Сделай ночь и включи фонарик <b>Pkoaf</b>.',
-    hint: 'Утащи солнце пальцем за край экрана ИЛИ напиши: Pkoaf koja',
-    pool: ['Pkoaf', 'koja', 'kapa', 'Dip', 'Pid', 'sPektr #000'],
-    setup(arena) {
-      arena.style.background = '#e5e5e5';
-      const sun = addObj(arena, 'sun', 235, 20, 64, 64, '☀ СОЛНЦЕ', true);
-      sun.style.borderRadius = '50%'; sun.style.background = '#fff'; sun.style.color = '#000';
-      sun.onDragEnd = (x, y) => { if (x < -20 || x > arena.clientWidth - 20 || y < -20) { arena.style.background = '#050505'; winLevel('Ты убрал солнце за экран — наступила ночь!'); } };
-    },
-    check(c) { const s = c.join(' '); return s.includes('Pkoaf') && s.includes('koja'); }
-  },
-  {
-    t: 'Не нажимай красную кнопку! Пройди уровень хитростью.',
-    hint: 'Кнопка ЗАПУСТИТЬ здесь ловушка! Нажми прямо на текст «УРОВЕНЬ 6 / 1000» в шапке экрана.',
-    pool: ['Ped', 'Chel', 'Dip', 'tusa', 'Pid', 'pska'],
-    setup(arena) {
-      const b = addObj(arena, 'bomb', 110, 95, 140, 54, 'НЕ НАЖИМАЙ!');
-      b.style.borderColor = '#ff3b30'; b.style.color = '#ff3b30';
-      b.onclick = () => { arena.style.background = '#450a0a'; setTimeout(()=>arena.style.background='#030303', 300); };
-      document.getElementById('lvl-title').onclick = () => { if (curLvl === 6) winLevel('Гениально! Ты нажал на заголовок вместо ложной кнопки!'); };
-    },
-    check() { return false; }
-  },
-  {
-    t: 'Разбуди спящего великана! Команды <b>tusa</b> нет — <b>ПОТРЯСИ ТЕЛЕФОН</b>!',
-    hint: 'Потряси сам смартфон в руках (сработает датчик акселерометра) ИЛИ быстро потапай по великану 6 раз!',
-    pool: ['Ped', 'Chel', 'Dipma', 'nezogl', 'kapa', 'Paslop {0}'],
-    setup(arena) {
-      let taps = 0;
-      const g = addObj(arena, 'giant', 105, 85, 145, 95, '💤 ВЕЛИКАН (ТРЯСИ!)');
-      window.onPhoneShake = () => { if (curLvl === 7) winLevel('ДАТЧИК СРАБОТАЛ! Ты разбудил великана тряской телефона!'); };
-      g.onclick = () => { taps++; g.innerText = `💤 ВЕЛИКАН (${taps}/6)`; if (taps >= 6) winLevel('Ты разбудил великана серией ударов!'); };
-    },
-    check() { return false; }
-  },
-  {
-    t: 'Если клавиша зажата (koja) — ускорься, <b>ИНАЧЕ</b> — сбрось скорость!',
-    hint: 'Используй ветвление ИНАЧЕ (varysh): pska -koja- top top Bomkl 15 varysh Bomkl 5',
-    pool: ['pska', '-koja-', 'top top', 'Bomkl 15', 'varysh', 'Bomkl 5', 'Seksha (2)'],
-    setup(arena) { addObj(arena, 'car', 40, 140, 95, 44, 'CHEL [5]'); },
-    check(c) { const s = c.join(' '); return s.includes('pska') && s.includes('top top') && s.includes('varysh'); }
-  }
-];
-function buildProceduralLevel(lvl) {
-  const wIdx = Math.floor((lvl - 1) / 100);
-  const sub = (lvl - 1) % 7;
-  const templates = [
-    {
-      t: `[Мир ${wIdx+1} • Ур.${lvl}] Мост обрушен! Продли <b>Pekstand/1</b> до 280 или перенеси <span class="drag-word" id="dw-p${lvl}">Chel</span> сам.`,
-      hint: 'Собери: Hamal (Pekstand/1 ip 280 (1)) ИЛИ перетащи Chel пальцем через пропасть к флагу!',
-      pool: ['Hamal', '(Pekstand/1 ip 280 (1))', 'Ped', 'Chel', 'nezogl', 'Paslop {2}'],
-      setup(arena) {
-        addObj(arena, 'br', 30, 180, 110, 24, 'МОСТ ip 110');
-        addObj(arena, 'fl', 275, 135, 44, 45, '🏁');
-        const ch = addObj(arena, 'ch', 45, 124, 34, 54, 'Chel', true);
-        ch.onDragEnd = (x) => { if (x > 255) winLevel('Нелинейный проход: перенос через пропасть!'); };
-      },
-      check(c) { const s = c.join(' '); return s.includes('Hamal') && s.includes('280'); }
-    },
-    {
-      t: `[Мир ${wIdx+1} • Ур.${lvl}] Враг в засаде под туманом! Сотри туман и примени <b>varysh</b> или удали врага.`,
-      hint: 'Потри серый туман пальцем, затем выбери: Pid pekbatch/1 (или pska -Drak- top top Pid pekbatch/1 varysh Dipma).',
-      pool: ['Pid', 'pekbatch/1', 'pska', '-Drak-', 'top top', 'varysh', 'Dipma'],
-      setup(arena) {
-        addObj(arena, 'en', 150, 100, 64, 90, 'ВРАГ #1');
-        addScratchLayer(arena, 'СОТРИ ТУМАН ПАЛЬЦЕМ');
-      },
-      check(c) { const s = c.join(' '); return s.includes('Pid') && s.includes('pekbatch/1'); }
-    },
-    {
-      t: `[Мир ${wIdx+1} • Ур.${lvl}] Забей шайбу <b>bis/1</b> в ворота! Ударь клюшкой или закати её пальцем.`,
-      hint: 'Используй: Chel Drak bis/1 ИЛИ перетащи шайбу пальцем прямо в створ ворот справа!',
-      pool: ['Chel', 'Drak', 'bis/1', 'Hamal', 'perdia 240', 'nezogl'],
-      setup(arena) {
-        addObj(arena, 'gt', 260, 95, 55, 105, 'ВОРОТА');
-        const pk = addObj(arena, 'pk', 70, 155, 36, 36, '⚫', true);
-        pk.style.borderRadius = '50%';
-        pk.onDragEnd = (x, y) => { if (x > 250 && y > 90 && y < 190) winLevel('ГОООЛ! Точный бросок в створ!'); };
-      },
-      check(c) { const s = c.join(' '); return s.includes('Drak') && s.includes('bis/1'); }
-    },
-    {
-      t: `[Мир ${wIdx+1} • Ур.${lvl}] Слова <b>tusa</b> в инвентаре нет! <b>ПОТРЯСИ ТЕЛЕФОН</b>, чтобы сбить замок!`,
-      hint: 'Потряси смартфон в руках (акселерометр сработает сам) ИЛИ быстро потапай по замку 5 раз.',
-      pool: ['Ped', 'Chel', 'Seksha (1)', 'nezogl', 'kapa', 'Dipma'],
-      setup(arena) {
-        let cnt = 0;
-        const lk = addObj(arena, 'lk', 115, 95, 120, 85, '🔒 ЗАМОК (ТРЯСИ!)');
-        window.onPhoneShake = () => { if (curLvl === lvl) winLevel('ТРЯСКА ТЕЛЕФОНА СРАБОТАЛА! Замок сорван!'); };
-        lk.onclick = () => { cnt++; lk.innerText = `🔒 (${cnt}/5)`; if (cnt >= 5) winLevel('Ты сбил замок серией ударов!'); };
-      },
-      check() { return false; }
-    },
-    {
-      t: `[Мир ${wIdx+1} • Ур.${lvl}] Выведи <b>Chel</b> на самый верхний слой <b>Paslop {100}</b> поверх всех преград!`,
-      hint: 'Собери: Chel Paslop {100} (по закону PEKAP слой 100 всегда рисуется поверх всех).',
-      pool: ['Chel', 'Paslop {100}', 'Paslop {0}', 'Ped', 'zogl', 'Kropid'],
-      setup(arena) {
-        const b1 = addObj(arena, 'b1', 90, 80, 160, 110, 'СЛОЙ {50}'); b1.style.zIndex = 10;
-      },
-      check(c) { const s = c.join(' '); return s.includes('Chel') && s.includes('Paslop {100}'); }
-    },
-    {
-      t: `[Мир ${wIdx+1} • Ур.${lvl}] Слово <span class="drag-word" id="dw-s${lvl}">Kropid</span> украли из панели! Найди его в условии!`,
-      hint: 'Нажми на синее слово «Kropid» прямо внутри текста задания сверху, затем добавь Grand.',
-      pool: ['Chel', 'Grand', '[7 38]', 'Pekstand/4', 'Ped', 'Dip'],
-      setup(arena) {
-        addObj(arena, 'st', 115, 115, 110, 44, 'КЛЮШКА #4');
-        const el = document.getElementById(`dw-s${lvl}`);
-        if (el) el.onclick = () => addChipToCode('Kropid');
-      },
-      check(c) { const s = c.join(' '); return s.includes('Kropid') && s.includes('Grand'); }
-    },
-    {
-      t: `[Мир ${wIdx+1} • Ур.${lvl}] Кнопка запуска сломана! Найди настоящий способ пройти уровень.`,
-      hint: 'Не жми ЗАПУСТИТЬ — нажми на номер уровня в шапке экрана или встряхни телефон!',
-      pool: ['Ped', 'Pid', 'Dip', 'tusa', 'koja', 'kapa'],
-      setup(arena) {
-        addObj(arena, 'err', 95, 100, 160, 64, 'ERROR 404: ЗАПУСК');
-        window.onPhoneShake = () => { if (curLvl === lvl) winLevel('Секретный обход через тряску телефона!'); };
-        document.getElementById('lvl-title').onclick = () => { if (curLvl === lvl) winLevel('Ты обошёл сломанную кнопку через шапку!'); };
-      },
-      check() { return false; }
-    }
-  ];
-  return templates[sub % templates.length];
-}
-let curLvl = Number(localStorage.getItem('pekap_m_lvl') || 1);
-let solvedSet = new Set(JSON.parse(localStorage.getItem('pekap_m_solved') || '[]'));
-let selectedChips = [];
-let activeLevelObj = null;
+let worldObjs = [];
+let prints = [];
+let hooks = [];
+let anims = [];
+let timers = [];
+let trailPts = [];
+let bomkl = 4;
+let levelWon = false;
 
-// Датчик тряски телефона (акселерометр devicemotion) для уровней вместо команды tusa
-let _lastShakeTs = 0;
-window.addEventListener('devicemotion', (e) => {
-  const acc = e.accelerationIncludingGravity || e.acceleration;
-  if (!acc) return;
-  const force = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
-  if (force > 26 && Date.now() - _lastShakeTs > 900) {
-    _lastShakeTs = Date.now();
-    if (typeof window.onPhoneShake === 'function') window.onPhoneShake();
-  }
-});
-
-function getLevelData(n) {
-  if (n <= HANDCRAFTED.length) return HANDCRAFTED[n - 1];
-  return buildProceduralLevel(n);
-}
-
-const CHEL_SVG = `<svg viewBox="0 0 60 90" width="100%" height="100%"><path d="M18 16 L22 6 L30 14 L38 5 L42 16" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="30" cy="28" r="12" fill="#080808" stroke="#fff" stroke-width="2.5"/><circle cx="26" cy="26" r="1.8" fill="#fff"/><circle cx="34" cy="26" r="1.8" fill="#fff"/><path d="M25 33 Q30 37 35 32" fill="none" stroke="#fff" stroke-width="2"/><line x1="30" y1="40" x2="30" y2="66" stroke="#fff" stroke-width="2.8"/><line x1="16" y1="50" x2="44" y2="50" stroke="#fff" stroke-width="2.8"/><line x1="30" y1="66" x2="20" y2="86" stroke="#fff" stroke-width="2.8"/><line x1="30" y1="66" x2="40" y2="86" stroke="#fff" stroke-width="2.8"/></svg>`;
-
-function addObj(arena, id, x, y, w, h, text, draggable=false) {
-  const el = document.createElement('div');
-  el.className = 'obj';
-  const tl = String(text).toLowerCase();
-  if (tl.includes('пекстанд') || tl.includes('мост')) {
-    el.classList.add('pekap-stand');
-  } else if (tl.includes('стена')) {
-    el.classList.add('pekap-batch');
-  } else if (tl === 'chel') {
-    el.classList.add('pekap-chel');
-    el.innerHTML = CHEL_SVG;
-  } else {
-    el.innerHTML = text;
-  }
-  el.style.left = Math.round((x / 360) * 100) + '%';
-  el.style.top = y + 'px';
-  el.style.width = Math.round((w / 360) * 100) + '%';
-  el.style.height = h + 'px';
-  if (draggable) {
-    let sx=0, sy=0, ox=x, oy=y;
-    el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = parseFloat(el.style.top); el.setPointerCapture(e.pointerId); });
-    el.addEventListener('pointermove', e => { if (!el.hasPointerCapture(e.pointerId)) return; el.style.left = (ox + e.clientX - sx) + 'px'; el.style.top = (oy + e.clientY - sy) + 'px'; });
-    el.addEventListener('pointerup', e => { if (el.hasPointerCapture(e.pointerId)) { el.releasePointerCapture(e.pointerId); if (el.onDragEnd) el.onDragEnd(parseFloat(el.style.left), parseFloat(el.style.top)); } });
-  }
-  arena.appendChild(el);
-  return el;
-}
-
-function addScratchLayer(arena, label) {
-  const cv = document.createElement('canvas');
-  cv.id = 'scratch-canvas';
-  arena.appendChild(cv);
-  setTimeout(() => {
-    cv.width = arena.clientWidth; cv.height = arena.clientHeight;
-    const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#1c1c1c'; ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.fillStyle = '#888'; ctx.font = 'bold 16px Consolas'; ctx.textAlign = 'center';
-    ctx.fillText(label, cv.width/2, cv.height/2);
-    ctx.globalCompositeOperation = 'destination-out';
-    let drawing = false;
-    cv.addEventListener('pointerdown', () => drawing = true);
-    cv.addEventListener('pointerup', () => drawing = false);
-    cv.addEventListener('pointermove', e => {
-      if (!drawing) return;
-      const r = cv.getBoundingClientRect();
-      ctx.beginPath(); ctx.arc(e.clientX - r.left, e.clientY - r.top, 26, 0, Math.PI*2); ctx.fill();
-    });
-  }, 30);
-}
-function addChipToCode(word) {
-  selectedChips.push(word);
-  renderCodeZone();
-}
-
-function renderCodeZone() {
-  const cz = document.getElementById('code-zone');
-  cz.innerHTML = '';
-  if (!selectedChips.length) {
-    cz.innerHTML = '<span style="color:#666">Нажимай на слова снизу или взаимодействуй с ареной...</span>';
-    return;
-  }
-  selectedChips.forEach((w, idx) => {
-    const sp = document.createElement('span');
-    sp.className = 'chip';
-    sp.textContent = w;
-    sp.onclick = () => { selectedChips.splice(idx, 1); renderCodeZone(); };
-    cz.appendChild(sp);
-  });
-}
-
-function clearCode() { selectedChips = []; renderCodeZone(); }
-
-function loadLevel(n) {
-  curLvl = Math.max(1, Math.min(1000, n));
+function loadLevel(idx) {
+  curLvl = Math.max(0, Math.min(LEVELS.length - 1, idx));
   localStorage.setItem('pekap_m_lvl', curLvl);
-  window.onPhoneShake = null;
-  activeLevelObj = getLevelData(curLvl);
-  selectedChips = [];
-  const wNum = Math.floor((curLvl - 1) / 100) + 1;
-  document.getElementById('lvl-title').textContent = `УРОВЕНЬ ${curLvl} / 1000 (МИР ${wNum})`;
-  document.getElementById('task-box').innerHTML = activeLevelObj.t;
-  const arena = document.getElementById('arena');
-  arena.innerHTML = ''; arena.style.background = '#030303';
-  if (activeLevelObj.setup) activeLevelObj.setup(arena);
-  renderCodeZone();
-  const pz = document.getElementById('pool-zone');
-  pz.innerHTML = '';
-  activeLevelObj.pool.forEach(w => {
-    const b = document.createElement('button');
-    b.className = 'chip';
-    b.textContent = w;
-    b.onclick = () => addChipToCode(w);
-    pz.appendChild(b);
-  });
+  const L = LEVELS[curLvl];
+  document.getElementById('lvl-badge').textContent = `УРОВЕНЬ ${curLvl + 1} / 100`;
+  document.getElementById('task-title').textContent = L.title;
+  document.getElementById('task-desc').textContent = L.task;
+  document.getElementById('code-ed').value = L.starter;
+  document.getElementById('win-overlay').style.display = 'none';
+  resetSim();
 }
 
-function runCode() {
-  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-    DeviceMotionEvent.requestPermission().catch(() => {});
-  }
-  if (activeLevelObj && activeLevelObj.check(selectedChips)) {
-    winLevel(activeLevelObj.altWin || 'Код PEKAP сработал безупречно!');
-  } else {
-    const cz = document.getElementById('code-zone');
-    cz.style.borderColor = '#ff3b30';
-    setTimeout(() => cz.style.borderColor = '#fff', 350);
-  }
-}
-
-function winLevel(msg) {
-  solvedSet.add(curLvl);
-  localStorage.setItem('pekap_m_solved', JSON.stringify([...solvedSet]));
-  const m = document.getElementById('modal');
-  m.style.display = 'flex';
-  m.innerHTML = `<h2>✅ УРОВЕНЬ ${curLvl} ПРОЙДЕН!</h2><p style="max-width:340px;color:#ccc">${msg}</p><p style="font-size:13px;color:#888">Всего решено: ${solvedSet.size} / 1000</p><button class="btn" style="font-size:16px;padding:12px 24px" onclick="closeModal();loadLevel(${curLvl+1})">СЛЕДУЮЩИЙ УРОВЕНЬ ▶</button>`;
-}
-
-function watchAdFor(rewardType) {
-  const m = document.getElementById('modal');
-  m.style.display = 'flex';
-  let sec = 5;
-  const renderAd = () => {
-    m.innerHTML = `<div style="border:2px solid #fff;padding:18px;max-width:340px;width:100%;background:#080808">
-      <div style="font-size:12px;color:#888;margin-bottom:8px">РЕКЛАМА ЗА ВОЗНАГРАЖДЕНИЕ</div>
-      <div style="height:140px;border:1px dashed #555;display:flex;align-items:center;justify-content:center;margin-bottom:12px;color:#aaa">
-        [СЛОТ REWARDED AD / ЯНДЕКС РСЯ / ADMOB]
-      </div>
-      <div id="ad-timer-txt" style="font-weight:bold;margin-bottom:10px">${sec > 0 ? 'Награда через ' + sec + ' сек...' : 'Награда готова!'}</div>
-      ${sec <= 0 ? `<button class="btn" style="width:100%" onclick="finishAdReward('${rewardType}')">ПОЛУЧИТЬ НАГРАДУ ▶</button>` : ''}
-    </div>`;
-  };
-  renderAd();
-  const iv = setInterval(() => {
-    sec--;
-    if (sec <= 0) clearInterval(iv);
-    if (document.getElementById('modal').style.display === 'flex') renderAd();
-    else clearInterval(iv);
-  }, 1000);
-}
-
-function finishAdReward(rewardType) {
-  if (rewardType === 'hint') {
-    showHint();
-  } else if (rewardType === 'skip') {
-    closeModal();
-    winLevel('Уровень пропущен за просмотр рекламы!');
-  }
+let heldBtns = {};
+let keyBinds = {};
+function resetSim() {
+  worldObjs = []; prints = []; hooks = []; anims = []; timers = []; trailPts = [];
+  bomkl = 4; levelWon = false; heldBtns = {}; keyBinds = {};
+  const tp = document.getElementById('touch-pad');
+  if (tp) tp.style.display = 'none';
 }
 
 function showHint() {
-  const m = document.getElementById('modal');
-  m.style.display = 'flex';
-  m.innerHTML = `<h3>💡 ПОДСКАЗКА BRAIN OUT</h3><p style="max-width:340px;line-height:1.4">${activeLevelObj.hint}</p><button class="btn" onclick="closeModal()">ПОНЯЛ</button>`;
+  alert("Подсказка PEKAP:\n" + LEVELS[curLvl].hint);
+}
+
+function nextLevel() {
+  loadLevel(curLvl + 1);
 }
 
 function openWorlds() {
-  const m = document.getElementById('modal');
-  m.style.display = 'flex';
-  let html = `<h3>🗺 10 МИРОВ PEKAP (${solvedSet.size}/1000)</h3><div id="worlds-grid">`;
-  WORLDS.forEach((wn, idx) => {
-    const start = idx * 100 + 1;
-    html += `<button class="btn-dark" style="padding:12px;text-align:left" onclick="closeModal();loadLevel(${start})"><b>${wn}</b><br><small>Уровни ${start}–${start+99}</small></button>`;
+  const box = document.getElementById('worlds-list');
+  box.innerHTML = '';
+  WORLDS.forEach((w, wi) => {
+    const card = document.createElement('div');
+    card.className = 'world-card';
+    card.innerHTML = `<div style="color:${w[1]};font-weight:bold;">${w[0]}</div>`;
+    const grid = document.createElement('div');
+    grid.className = 'lvl-grid';
+    for (let i = wi * 10; i < (wi + 1) * 10; i++) {
+      const b = document.createElement('button');
+      b.className = 'lvl-btn' + (solved.includes(i) ? ' done' : '');
+      b.textContent = i + 1;
+      b.onclick = () => { document.getElementById('worlds-modal').style.display = 'none'; loadLevel(i); };
+      grid.appendChild(b);
+    }
+    card.appendChild(grid);
+    box.appendChild(card);
   });
-  html += `</div><button class="btn" onclick="closeModal()">ЗАКРЫТЬ</button>`;
-  m.innerHTML = html;
+  document.getElementById('worlds-modal').style.display = 'block';
 }
 
-function closeModal() { document.getElementById('modal').style.display = 'none'; }
-loadLevel(curLvl);
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=15').then(r => r.update());
+function execLine(raw) {
+  const line = raw.replace(/\/\/.*$/, '').trim();
+  if (!line) return;
+  const low = line.toLowerCase();
+
+  // Bomkl
+  const mBmk = line.match(/\bBomkl\s+([0-9.]+)/i);
+  if (mBmk) bomkl = parseFloat(mBmk[1]);
+
+  // pska -event- top top action
+  const mPska = line.match(/^pska\s+-(.+?)-\s+top\s*top\s+(.+)$/i);
+  if (mPska) {
+    hooks.push({ ev: mPska[1].trim().toLowerCase(), act: mPska[2].trim() });
+    return;
+  }
+
+  // Pid target
+  if (low.startsWith('pid ')) {
+    const tgt = line.split(/\s+/)[1].toLowerCase();
+    worldObjs = worldObjs.filter(o => o.tag !== tgt);
+    return;
+  }
+
+  // Ped print
+  const mPr = line.match(/^(?:Ped\s+)?print\s+"([^"]*)"(.*)$/i);
+  if (mPr) {
+    const mXy = mPr[2].match(/\[\s*(-?[0-9.]+)\s+(-?[0-9.]+)\s*\]/);
+    prints.push({ text: mPr[1], x: mXy ? parseFloat(mXy[1]) : 90, y: mXy ? parseFloat(mXy[2]) : 300 });
+    checkWin();
+    return;
+  }
+
+  // Ped TikBis
+  const mTb = line.match(/^Ped\s+TikBis\s+([0-9.]+)-?/i);
+  if (mTb) {
+    prints.push({ text: mTb[1], x: 165, y: 360 });
+    return;
+  }
+
+  // Ped Kojacha
+  const mKj = line.match(/^Ped\s+Kojacha\s+"([^"]*)"(.*)$/i);
+  if (mKj) {
+    const mXy = mKj[2].match(/\[\s*(-?[0-9.]+)\s+(-?[0-9.]+)\s*\]/);
+    worldObjs.push({ tag: 'kojacha', kind: 'btn', text: mKj[1], x: mXy ? parseFloat(mXy[1]) : 110, y: mXy ? parseFloat(mXy[2]) : 220, w: 130, h: 42, color: '#2563eb' });
+    return;
+  }
+
+  // Ped Chel / bis / pekstand / pekbatch
+  const mPed = line.match(/^Ped\s+(Chel|bis(?:\/\d+)?|pekstand(?:\/\d+)?|pekbatch(?:\/\d+)?)(.*)$/i);
+  if (mPed) {
+    const tag = mPed[1].toLowerCase();
+    const rest = mPed[2] || '';
+    const mXy = rest.match(/\[\s*(-?[0-9.]+)\s+(-?[0-9.]+)\s*\]/);
+    const mIp = rest.match(/\bip\s+([0-9.]+)/i);
+    const mAn = rest.match(/\ban\s+([0-9.]+)/i);
+    const mCol = rest.match(/sPektr\s+(#[0-9A-Fa-f]{3,8})/i);
+    const mJb = rest.match(/jbou\s+([0-9.]+)/i);
+    const isBall = tag.startsWith('bis');
+    const isChel = tag === 'chel';
+    const w = mIp ? parseFloat(mIp[1]) : (isBall ? 22 : (isChel ? 26 : 120));
+    const h = mAn ? parseFloat(mAn[1]) : (isBall ? 22 : (isChel ? 52 : 24));
+    const obj = {
+      tag, kind: isChel ? 'chel' : (isBall ? 'ball' : 'plat'),
+      x: mXy ? parseFloat(mXy[1]) : 60, y: mXy ? parseFloat(mXy[2]) : 60,
+      w, h, vy: 0, solid: !/\bnezogl\b/i.test(rest),
+      color: mCol ? mCol[1] : (isBall ? '#ffffff' : '#38bdf8'),
+      jbou: mJb ? parseFloat(mJb[1]) : 0,
+      krowa: /\bkrowa\b/i.test(rest),
+      rched: /\brched\b/i.test(rest),
+      rchedCol: '#f97316'
+    };
+    worldObjs.push(obj);
+    if (obj.rched) {
+      const mRcC = rest.match(/RChed[^\n]*sPektr\s+(#[0-9A-Fa-f]{3,8})/i);
+      if (mRcC) obj.rchedCol = mRcC[1];
+    }
+  }
+
+  // Vamz sPektr
+  const mVmz = line.match(/^Vamz\s+(\S+)\s+sPektr\s+(#[0-9A-Fa-f]{3,8})/i);
+  if (mVmz) {
+    const t = mVmz[1].toLowerCase();
+    worldObjs.forEach(o => { if (o.tag === t) o.color = mVmz[2]; });
+  }
+
+  // krowa / RChed standalone
+  const mKr = line.match(/^(?:Dip\s+)?(\S+)\s+krowa/i);
+  if (mKr) {
+    const t = mKr[1].toLowerCase();
+    worldObjs.forEach(o => { if (o.tag === t) o.krowa = true; });
+  }
+  const mRc = line.match(/^(?:Dip\s+)?(\S+)\s+RChed(?:\s+[0-9.]+)?(.*)$/i);
+  if (mRc) {
+    const t = mRc[1].toLowerCase();
+    const mC = (mRc[2] || '').match(/sPektr\s+(#[0-9A-Fa-f]{3,8})/i);
+    worldObjs.forEach(o => { if (o.tag === t) { o.rched = true; if (mC) o.rchedCol = mC[1]; } });
+  }
+
+  // Hamal
+  const mHam = line.match(/Hamal\s*\(\s*(\S+)\s+\[\s*(-?[0-9.]+)\s+(-?[0-9.]+)\s*\]\s*\(([0-9.]+)\)\s*\)/i);
+  if (mHam) {
+    const t = mHam[1].toLowerCase();
+    const ob = worldObjs.find(o => o.tag === t);
+    if (ob) anims.push({ ob, x0: ob.x, y0: ob.y, x1: parseFloat(mHam[2]), y1: parseFloat(mHam[3]), dur: parseFloat(mHam[4]) * 60, f: 0 });
+  }
+
+  // Pektin Chel perdia/vpekrid/pekjump/Drak prepek(КЛАВИША)
+  if (/^Pektin\s+Chel\b/i.test(line)) {
+    const binds = [...line.matchAll(/\b(perdia|vpekrid|pekjump|drak)(?:\s+[0-9.]+)?\s+prepek\s*\(\s*([^)]+)\s*\)/gi)];
+    if (binds.length > 0) {
+      const tp = document.getElementById('touch-pad');
+      if (tp) tp.style.display = 'flex';
+      binds.forEach(m => { keyBinds[m[2].trim().toLowerCase()] = m[1].toLowerCase(); });
+    }
+  }
+
+  // Chel perdia / pekjump / Drak
+  const mStep = line.match(/^Chel\s+(perdia|vpekrid)\s+([0-9.]+)/i);
+  if (mStep) {
+    const ch = worldObjs.find(o => o.kind === 'chel');
+    if (ch) {
+      const dist = parseFloat(mStep[2]) * (mStep[1].toLowerCase() === 'perdia' ? 1 : -1);
+      anims.push({ ob: ch, x0: ch.x, y0: ch.y, x1: ch.x + dist, y1: ch.y, dur: Math.max(15, Math.abs(dist) / Math.max(1, bomkl)), f: 0, isWalk: true });
+    }
+  }
+  const mJmp = line.match(/^Chel\s+pekjump/i);
+  if (mJmp) {
+    const ch = worldObjs.find(o => o.kind === 'chel');
+    if (ch) ch.vy = 11;
+  }
+  if (/^Chel\s+Drak/i.test(line)) {
+    const ch = worldObjs.find(o => o.kind === 'chel');
+    const b = worldObjs.find(o => o.kind === 'ball');
+    if (ch && b && Math.hypot(ch.x - b.x, ch.y - b.y) < 95) {
+      b.hit = true;
+      anims.push({ ob: b, x0: b.x, y0: b.y, x1: 310, y1: 280, dur: 45, f: 0 });
+    }
+  }
 }
+
+function runPekap() {
+  resetSim();
+  const lines = document.getElementById('code-ed').value.split('\n');
+  let delay = 0;
+  lines.forEach(raw => {
+    const mSek = raw.trim().match(/^Seksha\s*\(([0-9.]+)\)\s+(.+)$/i);
+    if (mSek) {
+      timers.push({ t: parseFloat(mSek[1]) * 60, cmd: mSek[2] });
+      return;
+    }
+    const parts = raw.split(/dipaut\s*\([^)]*\)/i);
+    parts.forEach((p, i) => {
+      if (i === 0) execLine(p);
+      else { delay += 25; timers.push({ t: delay, cmd: p }); }
+    });
+  });
+  checkWin();
+}
+
+function winNow() {
+  if (levelWon) return;
+  levelWon = true;
+  if (!solved.includes(curLvl)) {
+    solved.push(curLvl);
+    localStorage.setItem('pekap_m_solved', JSON.stringify(solved));
+  }
+  document.getElementById('win-overlay').style.display = 'flex';
+}
+
+function checkWin() {
+  const g = LEVELS[curLvl].goal;
+  const ch = worldObjs.find(o => o.kind === 'chel');
+  const b = worldObjs.find(o => o.kind === 'ball');
+  if (g === 'reach_bis' && ch && b && Math.abs(ch.x - b.x) < 42 && Math.abs(ch.y - b.y) < 55) winNow();
+  if (g === 'fast_reach' && bomkl >= 10 && ch && b && Math.abs(ch.x - b.x) < 45) winNow();
+  if (g === 'color_gold' && b && b.color.toLowerCase() === '#facc15') winNow();
+  if (g === 'has_krowa' && b && b.krowa) winNow();
+  if (g === 'has_rched' && b && b.rched) winNow();
+  if (g === 'hit_bis' && b && b.hit) winNow();
+  if (g === 'print_win' && prints.length > 0) winNow();
+  if (g === 'boss1' && ch && b && b.krowa && b.rched && Math.abs(ch.x - b.x) < 50) winNow();
+}
+
+cvs.addEventListener('click', (e) => {
+  const rect = cvs.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (cvs.width / rect.width);
+  const my = cvs.height - (e.clientY - rect.top) * (cvs.height / rect.height);
+  worldObjs.forEach(o => {
+    if (o.kind === 'btn' && mx >= o.x && mx <= o.x + o.w && my >= o.y && my <= o.y + o.h) {
+      hooks.forEach(h => {
+        if (h.ev.includes('kojacha')) execLine(h.act);
+      });
+    }
+  });
+});
+
+function loop() {
+  for (let i = timers.length - 1; i >= 0; i--) {
+    timers[i].t--;
+    if (timers[i].t <= 0) { execLine(timers[i].cmd); timers.splice(i, 1); }
+  }
+  for (let i = anims.length - 1; i >= 0; i--) {
+    const a = anims[i];
+    a.f++;
+    const p = Math.min(1, a.f / a.dur);
+    const nx = a.x0 + (a.x1 - a.x0) * p;
+    if (a.isWalk) {
+      const blocked = worldObjs.some(w => w.kind === 'plat' && w.solid && nx + a.ob.w > w.x && nx < w.x + w.w && a.ob.y < w.y + w.h && a.ob.y + a.ob.h > w.y);
+      if (!blocked) a.ob.x = nx;
+    } else {
+      a.ob.x = nx;
+      a.ob.y = a.y0 + (a.y1 - a.y0) * p;
+    }
+    if (p >= 1) anims.splice(i, 1);
+  }
+  worldObjs.forEach(o => {
+    if (o.kind === 'chel') {
+      if ((heldBtns['d'] || heldBtns['right']) && keyBinds['d']) o.x = Math.min(cvs.width - o.w - 4, o.x + bomkl);
+      if ((heldBtns['a'] || heldBtns['left']) && keyBinds['a']) o.x = Math.max(4, o.x - bomkl);
+      o.y += o.vy;
+      if (o.y > 60) o.vy -= 0.65;
+      else { o.y = 60; o.vy = 0; }
+    }
+    if (o.rched) {
+      trailPts.push({ x: o.x + o.w / 2, y: o.y + o.h / 2, col: o.rchedCol || '#f97316', sz: o.w });
+      if (trailPts.length > 18) trailPts.shift();
+    }
+  });
+  hooks.forEach(h => {
+    if (h.ev.includes('~>')) {
+      const ch = worldObjs.find(o => o.kind === 'chel');
+      const b = worldObjs.find(o => o.kind === 'ball');
+      if (ch && b && Math.abs(ch.x - b.x) < 42 && Math.abs(ch.y - b.y) < 50) {
+        execLine(h.act);
+      }
+    }
+  });
+  checkWin();
+
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  // Пол
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, cvs.height - 60, cvs.width, 60);
+
+  // Шлейф RChed
+  for (let i = 1; i < trailPts.length; i++) {
+    const frac = i / trailPts.length;
+    ctx.strokeStyle = trailPts[i].col;
+    ctx.globalAlpha = frac * 0.7;
+    ctx.lineWidth = Math.max(2, trailPts[i].sz * frac);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(trailPts[i - 1].x, cvs.height - trailPts[i - 1].y);
+    ctx.lineTo(trailPts[i].x, cvs.height - trailPts[i].y);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1.0;
+
+  worldObjs.forEach(o => {
+    const sy = cvs.height - o.y - o.h;
+    if (o.krowa) {
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(o.x + o.w / 2, cvs.height - o.y + 14, o.w * 0.7, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (o.kind === 'ball') {
+      ctx.fillStyle = o.color;
+      ctx.beginPath();
+      ctx.arc(o.x + o.w / 2, sy + o.h / 2, o.w / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (o.kind === 'chel') {
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(o.x + 13, sy + 10, 7, 0, Math.PI * 2);
+      ctx.moveTo(o.x + 13, sy + 17); ctx.lineTo(o.x + 13, sy + 36);
+      ctx.moveTo(o.x + 3, sy + 24); ctx.lineTo(o.x + 23, sy + 24);
+      ctx.moveTo(o.x + 13, sy + 36); ctx.lineTo(o.x + 5, sy + 52);
+      ctx.moveTo(o.x + 13, sy + 36); ctx.lineTo(o.x + 21, sy + 52);
+      ctx.stroke();
+    } else if (o.kind === 'btn') {
+      ctx.fillStyle = o.color;
+      ctx.fillRect(o.x, sy, o.w, o.h);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Consolas';
+      ctx.fillText(o.text, o.x + 36, sy + 26);
+    } else {
+      ctx.fillStyle = o.color;
+      ctx.fillRect(o.x, sy, o.w, o.h);
+    }
+  });
+
+  prints.forEach(pr => {
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 18px Consolas';
+    ctx.fillText(pr.text, pr.x, cvs.height - pr.y);
+  });
+
+  requestAnimationFrame(loop);
+}
+
+
+function bindTouchBtn(id, k) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const dn = (ev) => { ev.preventDefault(); heldBtns[k] = true; if (k === 'space') execLine('Chel pekjump'); if (k === 'f') execLine('Chel Drak'); };
+  const up = (ev) => { ev.preventDefault(); heldBtns[k] = false; };
+  el.addEventListener('pointerdown', dn); el.addEventListener('pointerup', up); el.addEventListener('pointerleave', up);
+}
+bindTouchBtn('btn-left', 'a'); bindTouchBtn('btn-right', 'd'); bindTouchBtn('btn-jump', 'space'); bindTouchBtn('btn-hit', 'f');
+window.addEventListener('keydown', (e) => {
+  if (document.activeElement === document.getElementById('code-ed')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'd' || e.key === 'ArrowRight') heldBtns['d'] = true;
+  if (k === 'a' || e.key === 'ArrowLeft') heldBtns['a'] = true;
+  if (e.code === 'Space' && keyBinds['space']) execLine('Chel pekjump');
+  if (k === 'f' && keyBinds['f']) execLine('Chel Drak');
+});
+window.addEventListener('keyup', (e) => {
+  const k = e.key.toLowerCase();
+  if (k === 'd' || e.key === 'ArrowRight') heldBtns['d'] = false;
+  if (k === 'a' || e.key === 'ArrowLeft') heldBtns['a'] = false;
+});
+loadLevel(curLvl);
+loop();
 </script>
 </body>
 </html>
