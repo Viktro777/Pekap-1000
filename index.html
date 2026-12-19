@@ -195,6 +195,7 @@ function genPuzzle(wIdx, lNum) {
 }
 
 function showTab(t) {
+  if (t === "play" && !puzzle) { startLvl(curW, curL); return; }
   document.getElementById("t-map").className = "tab" + (t === "map" ? " act" : "");
   document.getElementById("t-play").className = "tab" + (t === "play" ? " act" : "");
   document.getElementById("scr-map").style.display = t === "map" ? "flex" : "none";
