@@ -428,4 +428,31 @@ function loop() {
 
 renderMap();
 loop();
-</script></body></html>
+</script><audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+<script>
+(function(){
+  const a = document.getElementById("bgm");
+  if (!a) return;
+  a.volume = 0.35;
+  let muted = false;
+  const bar = document.querySelector(".top-bar");
+  if (bar && !document.getElementById("bgm-btn")) {
+    const btn = document.createElement("button");
+    btn.id = "bgm-btn";
+    btn.textContent = "🔊";
+    btn.style.cssText = "background:#18181b;border:1px solid #38bdf8;color:#38bdf8;padding:4px 9px;border-radius:12px;font-size:12px;cursor:pointer;margin-left:6px;";
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      muted = !muted;
+      a.muted = muted;
+      btn.textContent = muted ? "🔇" : "🔊";
+      if (!muted && a.paused) a.play().catch(()=>{});
+    };
+    bar.appendChild(btn);
+  }
+  const tryPlay = () => { if (!muted && a.paused) a.play().catch(()=>{}); };
+  document.addEventListener("pointerdown", tryPlay, { once: false });
+  document.addEventListener("keydown", tryPlay, { once: false });
+})();
+</script>
+</body></html>
